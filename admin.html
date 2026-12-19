@@ -108,11 +108,10 @@ async function muatSet() {
 }
 
 async function cek() {
-  await muatSet();
   const { data: { session } } = await db.auth.getSession();
   document.getElementById('login-box').classList.toggle('hidden', !!session);
   document.getElementById('dash-box').classList.toggle('hidden', !session);
-  if (session) muat();
+  if (session) { muatSet(); muat(); }
 }
 
 async function login() {
