@@ -11,22 +11,32 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
 <body class="bg-gray-100 text-gray-800 min-h-screen">
 <div id="login-box" class="min-h-screen flex items-center justify-center p-4">
   <div class="bg-white p-6 rounded-2xl shadow w-full max-w-sm space-y-3">
-    <h1 class="text-xl font-bold text-center text-orange-600">Admin Kedai Temmu</h1>
+    <h1 class="text-xl font-bold text-center text-orange-600" id="login-title">Admin Kedai Temmu</h1>
     <input id="em" type="email" placeholder="Email Admin" class="w-full border rounded-lg p-2.5 text-sm">
     <input id="pw" type="password" placeholder="Password" class="w-full border rounded-lg p-2.5 text-sm">
     <button onclick="login()" id="btn-in" class="w-full bg-orange-600 text-white font-bold py-2.5 rounded-lg">Masuk</button>
   </div>
 </div>
+
 <div id="dash-box" class="hidden pb-20">
   <header class="bg-gray-900 text-white p-4 sticky top-0 z-20 flex justify-between items-center">
-    <div><h1 class="font-bold">Admin Kedai Temmu</h1><a href="index.html" target="_blank" class="text-xs text-orange-400 underline">Buka Web Pembeli &rarr;</a></div>
+    <div>
+      <h1 class="font-bold" id="admin-title">Admin Kedai Temmu</h1>
+      <a href="index.html" target="_blank" class="text-xs text-orange-400 underline">Buka Web Pembeli &rarr;</a>
+    </div>
     <button onclick="logout()" class="text-xs bg-red-600 px-3 py-1.5 rounded-lg font-bold">Keluar</button>
   </header>
+
   <main class="max-w-md mx-auto p-4">
-    <button onclick="bukaForm()" class="w-full bg-orange-600 text-white font-bold py-3 rounded-xl shadow mb-4">+ Tambah Menu Baru</button>
+    <div class="grid grid-cols-2 gap-2 mb-4">
+      <button onclick="bukaForm()" class="bg-orange-600 text-white font-bold py-3 px-2 rounded-xl shadow text-sm">+ Tambah Menu</button>
+      <button onclick="bukaSet()" class="bg-gray-800 text-white font-bold py-3 px-2 rounded-xl shadow text-sm">&#9881; Pengaturan Toko</button>
+    </div>
     <div id="list" class="space-y-3"></div>
   </main>
 </div>
+
+<!-- Modal Tambah/Edit Menu -->
 <div id="mod" class="fixed inset-0 bg-black/50 hidden z-40 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3 text-sm">
     <div class="flex justify-between border-b pb-2"><b id="f-tit" class="text-base">Tambah Menu</b><button onclick="tutupForm()" class="text-xl">&times;</button></div>
@@ -38,20 +48,77 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
     <button onclick="simpan()" id="btn-save" class="w-full bg-green-600 text-white font-bold py-2.5 rounded-xl">Simpan Menu</button>
   </div>
 </div>
+
+<!-- Modal Pengaturan Toko -->
+<div id="mod-set" class="fixed inset-0 bg-black/50 hidden z-40 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3 text-sm max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between border-b pb-2"><b class="text-base">Pengaturan Tampilan Toko</b><button onclick="tutupSet()" class="text-xl">&times;</button></div>
+    <input type="hidden" id="s-logo-old">
+    
+    <div class="flex items-center gap-3 bg-gray-50 p-2.5 rounded-xl border">
+      <img id="s-logo-prev" src="https://placehold.co" class="w-14 h-14 rounded-full object-cover border bg-white">
+      <div class="flex-1 min-w-0">
+        <label class="text-xs font-bold text-gray-600 block">Logo Restoran</label>
+        <input id="s-file" type="file" accept="image/*" onchange="prevLogo()" class="w-full text-xs mt-1">
+        <button type="button" onclick="hapusLogo()" class="text-[11px] text-red-600 underline mt-1">Hapus Logo</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="text-xs font-bold text-gray-600">Nama Restoran *</label>
+      <input id="s-nama" placeholder="Contoh: Kedai Temmu" class="w-full border rounded-lg p-2 mt-1">
+    </div>
+    <div>
+      <label class="text-xs font-bold text-gray-600">Slogan / Subjudul</label>
+      <input id="s-slogan" placeholder="Contoh: Scan, Pilih & Pesan" class="w-full border rounded-lg p-2 mt-1">
+    </div>
+    <div>
+      <label class="text-xs font-bold text-gray-600">Nomor WhatsApp Pesanan (awalan 62) *</label>
+      <input id="s-wa" type="tel" placeholder="Contoh: 6285285588004" class="w-full border rounded-lg p-2 mt-1">
+    </div>
+    <div>
+      <label class="text-xs font-bold text-gray-600">Warna Tema Halaman Pembeli</label>
+      <select id="s-warna" class="w-full border rounded-lg p-2 mt-1 bg-white">
+        <option value="orange">Oranye (Default)</option>
+        <option value="red">Merah</option>
+        <option value="emerald">Hijau</option>
+        <option value="blue">Biru</option>
+        <option value="slate">Hitam / Elegan</option>
+      </select>
+    </div>
+
+    <button onclick="simpanSet()" id="btn-save-set" class="w-full bg-green-600 text-white font-bold py-2.5 rounded-xl">Simpan Pengaturan</button>
+  </div>
+</div>
+
 <script>
 const db = supabase.createClient('https://rujfbpbjavaznbphxmyu.' + 'supabase.co', 'sb_publishable_XZ5fJdXUBZDIqOSF2v4VuA_AbPUFk-C');
-let menus = [];
+let menus = [], cfg = { nama_resto: 'Kedai Temmu', slogan: 'Scan, Pilih & Pesan', logo_url: '', nomor_wa: '6285285588004', warna_tema: 'orange' };
+
+async function muatSet() {
+  const { data } = await db.from('pengaturan').select('*').eq('id', 1).single();
+  if (data) {
+    cfg = data;
+    document.title = 'Admin - ' + cfg.nama_resto;
+    document.getElementById('login-title').innerText = 'Admin ' + cfg.nama_resto;
+    document.getElementById('admin-title').innerText = 'Admin ' + cfg.nama_resto;
+  }
+}
+
 async function cek() {
+  await muatSet();
   const { data: { session } } = await db.auth.getSession();
   document.getElementById('login-box').classList.toggle('hidden', !!session);
   document.getElementById('dash-box').classList.toggle('hidden', !session);
   if (session) muat();
 }
+
 async function login() {
   const { error } = await db.auth.signInWithPassword({ email: document.getElementById('em').value.trim(), password: document.getElementById('pw').value });
   if (error) alert('Gagal: ' + error.message); else cek();
 }
 const logout = async () => { await db.auth.signOut(); cek(); };
+
 async function muat() {
   const { data } = await db.from('menu').select('*').order('id', { ascending: false });
   menus = data || [];
@@ -72,6 +139,7 @@ async function muat() {
     box.appendChild(d);
   });
 }
+
 function bukaForm(m) {
   document.getElementById('f-tit').innerText = m ? 'Edit Menu' : 'Tambah Menu';
   document.getElementById('m-id').value = m ? m.id : '';
@@ -83,6 +151,7 @@ function bukaForm(m) {
   document.getElementById('mod').classList.remove('hidden');
 }
 const tutupForm = () => document.getElementById('mod').classList.add('hidden');
+
 async function simpan() {
   const id = document.getElementById('m-id').value, nama = document.getElementById('m-nama').value.trim(), harga = parseInt(document.getElementById('m-harga').value), kategori = document.getElementById('m-kat').value;
   if (!nama || !harga) return alert('Nama dan harga wajib diisi!');
@@ -97,9 +166,34 @@ async function simpan() {
   }
   const res = id ? await db.from('menu').update({ nama, harga, kategori, foto_url }).eq('id', id) : await db.from('menu').insert([{ nama, harga, kategori, foto_url, tersedia: true }]);
   btn.innerText = 'Simpan Menu'; btn.disabled = false;
-  if (res.error) alert('Gagal: ' + res.error.message); else { tutupForm(); muat(); }
+document.getElementById('mod-set').classList.add('hidden');
+function prevLogo() {
+const f = document.getElementById('s-file').files[0];
+if (f) document.getElementById('s-logo-prev').src = URL.createObjectURL(f);
+}
+function hapusLogo() {
+document.getElementById('s-logo-old').value = '';
+document.getElementById('s-file').value = '';
+document.getElementById('s-logo-prev').src = 'placehold.co';
+}
+async function simpanSet() {
+const nama_resto = document.getElementById('s-nama').value.trim();
+const slogan = document.getElementById('s-slogan').value.trim();
+const nomor_wa = document.getElementById('s-wa').value.trim().replace(/[^0-9]/g, '');
+const warna_tema = document.getElementById('s-warna').value;
+if (!nama_resto || !nomor_wa) return alert('Nama restoran dan nomor WhatsApp wajib diisi!');
+const btn = document.getElementById('btn-save-set'); btn.innerText = 'Menyimpan...'; btn.disabled = true;
+let logo_url = document.getElementById('s-logo-old').value;
+const f = document.getElementById('s-file').files[0];
+if (f) {
+const fn = 'logo_' + Date.now() + '.' + f.name.split('.').pop();
+const { error: ue } = await db.storage.from('foto-menu').upload(fn, f);
+if (ue) { alert('Gagal upload logo: ' + ue.message); btn.innerText = 'Simpan Pengaturan'; btn.disabled = false; return; }
+logo_url = db.storage.from('foto-menu').getPublicUrl(fn).data.publicUrl;
+}
+const { error } = await db.from('pengaturan').upsert({ id: 1, nama_resto, slogan, logo_url, nomor_wa, warna_tema });
+btn.innerText = 'Simpan Pengaturan'; btn.disabled = false;
+if (error) alert('Gagal menyimpan pengaturan: ' + error.message);
+else { alert('Pengaturan berhasil disimpan!'); tutupSet(); muatSet(); }
 }
 cek();
-</script>
-</body>
-</html>
