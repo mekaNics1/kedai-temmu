@@ -123,7 +123,7 @@ function kirimWA() {
   let txt = '*PESANAN BARU - KEDAI TEMMU*\nNama: *'+n+'*\nMeja: *'+mj+'*\n----------------\n', t = 0;
   Object.values(cart).forEach((i, idx) => { const s = i.harga * i.qty; t += s; txt += (idx+1)+'. '+i.nama+' ('+i.qty+'x) = '+rp(s)+'\n'; });
   txt += '----------------\n*TOTAL: '+rp(t)+'*\n' + (cat ? 'Catatan: _'+cat+'_' : '');
-  window.open('https://wa.me' + WA + '?text=' + encodeURIComponent(txt), '_blank');
+  window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(txt), '_blank');
 }
 init();
 </script>
