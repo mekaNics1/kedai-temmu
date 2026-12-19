@@ -9,23 +9,33 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
 </script>
 </head>
 <body class="bg-gray-50 pb-28 text-gray-800">
-<header class="bg-orange-600 text-white p-4 sticky top-0 z-20 shadow">
-  <div class="max-w-md mx-auto flex justify-between items-center">
-    <div><h1 class="text-xl font-bold">Kedai Temmu</h1><p class="text-xs text-orange-100">Scan, Pilih &amp; Pesan</p></div>
-    <span id="badge-meja" class="bg-white text-orange-600 font-bold px-3 py-1 rounded-full text-sm">Meja -</span>
+<header id="app-header" class="bg-orange-600 text-white p-4 sticky top-0 z-20 shadow transition-colors">
+  <div class="max-w-md mx-auto flex justify-between items-center gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <img id="resto-logo" src="" alt="Logo" class="w-11 h-11 rounded-full object-cover bg-white border-2 border-white/40 hidden shrink-0">
+      <div class="min-w-0">
+        <h1 id="resto-nama" class="text-xl font-bold truncate">Kedai Temmu</h1>
+        <p id="resto-slogan" class="text-xs text-white/85 truncate">Scan, Pilih &amp; Pesan</p>
+      </div>
+    </div>
+    <span id="badge-meja" class="bg-white text-orange-600 font-bold px-3 py-1 rounded-full text-sm shrink-0">Meja -</span>
   </div>
 </header>
+
 <div class="max-w-md mx-auto px-4 pt-3 flex gap-2 overflow-x-auto" id="kat-tabs"></div>
+
 <main class="max-w-md mx-auto p-4">
   <div id="loading" class="text-center py-10 text-gray-500">Memuat menu...</div>
   <div id="menu-list" class="grid grid-cols-2 gap-3"></div>
 </main>
+
 <div id="cart-bar" class="fixed bottom-0 inset-x-0 bg-white border-t p-3 hidden z-30 shadow-lg">
   <div class="max-w-md mx-auto flex justify-between items-center">
     <div><p class="text-xs text-gray-500"><span id="tot-item">0</span> item</p><p class="text-lg font-bold text-orange-600" id="tot-harga">Rp 0</p></div>
-    <button onclick="bukaModal()" class="bg-orange-600 text-white font-bold px-5 py-2.5 rounded-xl">Lihat Pesanan</button>
+    <button id="btn-lihat" onclick="bukaModal()" class="bg-orange-600 text-white font-bold px-5 py-2.5 rounded-xl">Lihat Pesanan</button>
   </div>
 </div>
+
 <div id="modal" class="fixed inset-0 bg-black/50 hidden z-40 flex items-end justify-center">
   <div class="bg-white w-full max-w-md rounded-t-2xl p-5 max-h-[85vh] overflow-y-auto">
     <div class="flex justify-between border-b pb-2 mb-3"><h2 class="font-bold text-lg">Pesanan Anda</h2><button onclick="tutupModal()" class="text-2xl">&times;</button></div>
@@ -39,26 +49,57 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
     <button onclick="kirimWA()" class="mt-3 w-full bg-green-600 text-white font-bold py-3 rounded-xl">Kirim ke WhatsApp</button>
   </div>
 </div>
+
 <script>
 const db = supabase.createClient('https://rujfbpbjavaznbphxmyu.' + 'supabase.co', 'sb_publishable_XZ5fJdXUBZDIqOSF2v4VuA_AbPUFk-C');
-const WA = '+6285285588004';
+let cfg = { nama_resto: 'Kedai Temmu', slogan: 'Scan, Pilih & Pesan', logo_url: '', nomor_wa: '6285285588004', warna_tema: 'orange' };
 let menus = [], cart = {}, kat = 'Semua';
+
+const TEMA = {
+  orange:  { bg: 'bg-orange-600', text: 'text-orange-600', soft: 'bg-orange-50', border: 'border-orange-200' },
+  red:     { bg: 'bg-red-600',    text: 'text-red-600',    soft: 'bg-red-50',    border: 'border-red-200' },
+  emerald: { bg: 'bg-emerald-600',text: 'text-emerald-600',soft: 'bg-emerald-50',border: 'border-emerald-200' },
+  blue:    { bg: 'bg-blue-600',   text: 'text-blue-600',   soft: 'bg-blue-50',   border: 'border-blue-200' },
+  slate:   { bg: 'bg-slate-800',  text: 'text-slate-800',  soft: 'bg-slate-100', border: 'border-slate-300' }
+};
+const t = () => TEMA[cfg.warna_tema] || TEMA.orange;
+
 const meja = new URLSearchParams(location.search).get('meja');
 if (meja) { document.getElementById('badge-meja').innerText = 'Meja ' + meja; document.getElementById('in-meja').value = meja; }
 const rp = n => 'Rp ' + n.toLocaleString('id-ID');
 
+function terapkanTema() {
+  const c = t();
+  document.title = 'Menu - ' + cfg.nama_resto;
+  document.getElementById('resto-nama').innerText = cfg.nama_resto;
+  document.getElementById('resto-slogan').innerText = cfg.slogan || '';
+  const logoEl = document.getElementById('resto-logo');
+  if (cfg.logo_url) { logoEl.src = cfg.logo_url; logoEl.classList.remove('hidden'); }
+  else { logoEl.classList.add('hidden'); }
+
+  document.getElementById('app-header').className = c.bg + ' text-white p-4 sticky top-0 z-20 shadow transition-colors';
+  document.getElementById('badge-meja').className = 'bg-white ' + c.text + ' font-bold px-3 py-1 rounded-full text-sm shrink-0';
+  document.getElementById('tot-harga').className = 'text-lg font-bold ' + c.text;
+  document.getElementById('btn-lihat').className = c.bg + ' text-white font-bold px-5 py-2.5 rounded-xl';
+  document.getElementById('mod-tot').className = c.text;
+}
+
 function renderTabs() {
+  const c = t();
   const el = document.getElementById('kat-tabs'); el.innerHTML = '';
   ['Semua','Makanan','Minuman','Camilan'].forEach(k => {
     const b = document.createElement('button');
     b.innerText = k;
-    b.className = (kat === k ? 'bg-orange-600 text-white' : 'bg-white text-gray-700 border') + ' px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap';
+    b.className = (kat === k ? c.bg + ' text-white' : 'bg-white text-gray-700 border') + ' px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap';
     b.onclick = () => { kat = k; renderTabs(); renderMenu(); };
     el.appendChild(b);
   });
 }
 
 async function init() {
+  const { data: set } = await db.from('pengaturan').select('*').eq('id', 1).single();
+  if (set) cfg = set;
+  terapkanTema();
   renderTabs();
   const { data } = await db.from('menu').select('*').order('id');
   document.getElementById('loading').style.display = 'none';
@@ -67,6 +108,7 @@ async function init() {
 }
 
 function renderMenu() {
+  const cTheme = t();
   const box = document.getElementById('menu-list'); box.innerHTML = '';
   const list = kat === 'Semua' ? menus : menus.filter(m => m.kategori === kat);
   list.forEach(m => {
@@ -75,14 +117,14 @@ function renderMenu() {
     c.className = 'bg-white rounded-xl border overflow-hidden flex flex-col justify-between ' + (!m.tersedia ? 'opacity-60' : '');
     const img = m.foto_url || 'https://placehold.co';
     c.innerHTML = '<div class="relative"><img src="'+img+'" class="w-full h-32 object-cover">' + (!m.tersedia ? '<span class="absolute inset-0 bg-black/60 text-white font-bold flex items-center justify-center text-sm">HABIS</span>' : '') + '</div>' +
-      '<div class="p-3"><span class="text-[10px] text-orange-600 font-bold uppercase">'+m.kategori+'</span><h3 class="font-bold text-sm leading-tight">'+m.nama+'</h3><p class="text-orange-600 font-bold text-sm mt-1">'+rp(m.harga)+'</p><div class="mt-2 act"></div></div>';
+      '<div class="p-3"><span class="text-[10px] '+cTheme.text+' font-bold uppercase">'+m.kategori+'</span><h3 class="font-bold text-sm leading-tight">'+m.nama+'</h3><p class="'+cTheme.text+' font-bold text-sm mt-1">'+rp(m.harga)+'</p><div class="mt-2 act"></div></div>';
     const act = c.querySelector('.act');
     if (!m.tersedia) act.innerHTML = '<button disabled class="w-full bg-gray-200 text-gray-500 text-xs py-1.5 rounded-lg">Habis</button>';
     else if (q === 0) {
-      const b = document.createElement('button'); b.innerText = '+ Tambah'; b.className = 'w-full bg-orange-50 text-orange-600 border border-orange-200 text-xs py-1.5 rounded-lg font-bold';
+      const b = document.createElement('button'); b.innerText = '+ Tambah'; b.className = 'w-full '+cTheme.soft+' '+cTheme.text+' border '+cTheme.border+' text-xs py-1.5 rounded-lg font-bold';
       b.onclick = () => ubah(m.id, 1); act.appendChild(b);
     } else {
-      act.innerHTML = '<div class="flex items-center justify-between bg-orange-50 rounded-lg p-1 border"><button class="min w-7 h-7 bg-white rounded font-bold text-orange-600">-</button><span class="font-bold text-sm">'+q+'</span><button class="pls w-7 h-7 bg-orange-600 rounded font-bold text-white">+</button></div>';
+      act.innerHTML = '<div class="flex items-center justify-between '+cTheme.soft+' rounded-lg p-1 border"><button class="min w-7 h-7 bg-white rounded font-bold '+cTheme.text+'">-</button><span class="font-bold text-sm">'+q+'</span><button class="pls w-7 h-7 '+cTheme.bg+' rounded font-bold text-white">+</button></div>';
       act.querySelector('.min').onclick = () => ubah(m.id, -1);
       act.querySelector('.pls').onclick = () => ubah(m.id, 1);
     }
@@ -120,10 +162,11 @@ function kirimWA() {
   const mj = document.getElementById('in-meja').value.trim();
   const cat = document.getElementById('in-catatan').value.trim();
   if (!n || !mj) return alert('Isi Nama dan Nomor Meja dulu!');
-  let txt = '*PESANAN BARU - KEDAI TEMMU*\nNama: *'+n+'*\nMeja: *'+mj+'*\n----------------\n', t = 0;
+  const waNum = (cfg.nomor_wa || '6285285588004').replace(/[^0-9]/g, '');
+  let txt = '*PESANAN BARU - ' + cfg.nama_resto.toUpperCase() + '*\nNama: *'+n+'*\nMeja: *'+mj+'*\n----------------\n', t = 0;
   Object.values(cart).forEach((i, idx) => { const s = i.harga * i.qty; t += s; txt += (idx+1)+'. '+i.nama+' ('+i.qty+'x) = '+rp(s)+'\n'; });
   txt += '----------------\n*TOTAL: '+rp(t)+'*\n' + (cat ? 'Catatan: _'+cat+'_' : '');
-  window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(txt), '_blank');
+  window.open('https://whatsapp.com' + waNum + '&text=' + encodeURIComponent(txt), '_blank');
 }
 init();
 </script>
