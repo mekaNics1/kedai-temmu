@@ -96,13 +96,15 @@ const db = supabase.createClient('https://rujfbpbjavaznbphxmyu.' + 'supabase.co'
 let menus = [], cfg = { nama_resto: 'Kedai Temmu', slogan: 'Scan, Pilih & Pesan', logo_url: '', nomor_wa: '6285285588004', warna_tema: 'orange' };
 
 async function muatSet() {
-  const { data } = await db.from('pengaturan').select('*').eq('id', 1).single();
-  if (data) {
-    cfg = data;
-    document.title = 'Admin - ' + cfg.nama_resto;
-    document.getElementById('login-title').innerText = 'Admin ' + cfg.nama_resto;
-    document.getElementById('admin-title').innerText = 'Admin ' + cfg.nama_resto;
-  }
+  try {
+    const { data } = await db.from('pengaturan').select('*').eq('id', 1).single();
+    if (data) {
+      cfg = data;
+      document.title = 'Admin - ' + cfg.nama_resto;
+      document.getElementById('login-title').innerText = 'Admin ' + cfg.nama_resto;
+      document.getElementById('admin-title').innerText = 'Admin ' + cfg.nama_resto;
+    }
+  } catch (e) {}
 }
 
 async function cek() {
