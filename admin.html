@@ -305,6 +305,52 @@ function buatQR() {
   const l = document.getElementById('qr-logo');
   if (cfg.logo_url) { l.src = cfg.logo_url; l.classList.remove('hidden'); } else { l.classList.add('hidden'); }
 }
+function downloadKartuQR() {
+  const m = document.getElementById('qr-meja').value.trim() || '1';
+  const qrImg = document.getElementById('qr-img');
+  if (!qrImg.complete || !qrImg.naturalWidth) return alert('Tunggu gambar QR muncul dulu!');
+
+  const cv = document.createElement('canvas');
+  cv.width = 600; cv.height = 760;
+  const ctx = cv.getContext('2d');
+
+  // Background putih & bingkai hitam tebal
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 600, 760);
+  ctx.strokeStyle = '#1f2937';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(25, 25, 550, 710);
+
+  // Nama Restoran
+  ctx.fillStyle = '#111827';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText((cfg.nama_resto || 'SEGO SAMBAL').toUpperCase(), 300, 95);
+
+  // Badge Nomor Kamar
+  ctx.fillStyle = '#111827';
+  ctx.fillRect(190, 120, 220, 44);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText('KAMAR ' + m.toUpperCase(), 300, 149);
+
+  // Gambar QR Code di tengah
+  ctx.drawImage(qrImg, 115, 195, 370, 370);
+
+  // Teks instruksi bawah
+  ctx.fillStyle = '#111827';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('SCAN UNTUK PESAN MAKANAN', 300, 625);
+  ctx.fillStyle = '#6b7280';
+  ctx.font = '18px sans-serif';
+  ctx.fillText('Pesanan diantar langsung ke kamar Anda', 300, 660);
+
+  // Proses unduh otomatis ke HP
+  const a = document.createElement('a');
+  a.download = 'QR-Kamar-' + m + '.png';
+  a.href = cv.toDataURL('image/png');
+  a.click();
+}
 
 function renderStatusResto() {
   const buka = cfg.buka !== false;
