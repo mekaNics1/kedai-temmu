@@ -228,6 +228,21 @@ btn.innerText = 'Simpan Pengaturan'; btn.disabled = false;
 if (error) alert('Gagal menyimpan pengaturan: ' + error.message);
 else { alert('Pengaturan berhasil disimpan!'); tutupSet(); muatSet(); }
 }
+function bukaQR() {
+  document.getElementById('mod-qr').classList.remove('hidden');
+  buatQR();
+}
+const tutupQR = () => document.getElementById('mod-qr').classList.add('hidden');
+
+function buatQR() {
+  const m = document.getElementById('qr-meja').value.trim() || '1';
+  const link = 'https://mekanics1.' + 'github.io/kedai-temmu/?meja=' + encodeURIComponent(m);
+  const qrApi = 'https://api.' + 'qrserver.com' + encodeURIComponent(link);
+  document.getElementById('qr-img').src = qrApi;
+  document.getElementById('qr-label').innerText = (cfg.nama_resto || 'KEDAI TEMMU').toUpperCase() + ' - MEJA ' + m;
+  document.getElementById('qr-url').innerText = link;
+  document.getElementById('qr-dl').href = qrApi;
+}
 cek();
 </script>
 </body>
