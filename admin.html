@@ -209,6 +209,58 @@ function bukaForm(m) {
   document.getElementById('mod').classList.remove('hidden');
 }
 const tutupForm = () => document.getElementById('mod').classList.add('hidden');
+function renderVarBuilder(list) {
+  const box = document.getElementById('var-builder'); box.innerHTML = '';
+  (Array.isArray(list) ? list : []).forEach(g => tambahGrupVar(g));
+}
+
+function tambahGrupVar(g = { nama: '', tipe: 'single', opsi: [{ nama: '', harga: 0 }] }) {
+  const box = document.getElementById('var-builder');
+  const div = document.createElement('div');
+  div.className = 'bg-gray-50 p-2.5 rounded-xl border space-y-2 grup-item';
+  div.innerHTML = `
+    <div class="flex gap-1.5">
+      <input class="g-nama flex-1 border rounded p-1.5 text-xs font-bold bg-white" placeholder="Nama Grup (mis: Suhu)" value="${g.nama || ''}">
+      <select class="g-tipe border rounded p-1.5 text-xs bg-white">
+        <option value="single" ${g.tipe === 'single' ? 'selected' : ''}>Pilih 1 (Wajib)</option>
+        <option value="multi" ${g.tipe === 'multi' ? 'selected' : ''}>Pilih Banyak</option>
+      </select>
+      <button type="button" onclick="this.closest('.grup-item').remove()" class="text-red-500 font-bold px-1.5">&times;</button>
+    </div>
+    <div class="opsi-list space-y-1"></div>
+    <button type="button" onclick="tambahOpsiVar(this.previousElementSibling)" class="text-[11px] text-blue-600 font-bold">+ Tambah Pilihan</button>
+  `;
+  box.appendChild(div);
+  const oList = div.querySelector('.opsi-list');
+  (g.opsi && g.opsi.length ? g.opsi : [{ nama: '', harga: 0 }]).forEach(o => tambahOpsiVar(oList, o));
+}
+
+function tambahOpsiVar(container, o = { nama: '', harga: 0 }) {
+  const row = document.createElement('div');
+  row.className = 'flex gap-1.5 items-center opsi-row';
+  row.innerHTML = `
+    <input class="o-nama flex-1 border rounded p-1 text-xs bg-white" placeholder="Pilihan (mis: Dingin)" value="${o.nama || ''}">
+    <input type="number" class="o-harga w-20 border rounded p-1 text-xs bg-white" placeholder="+Harga" value="${o.harga || 0}">
+    <button type="button" onclick="this.closest('.opsi-row').remove()" class="text-gray-400 px-1">&times;</button>
+  `;
+  container.appendChild(row);
+}
+
+function ambilDataVar() {
+  const res = [];
+  document.querySelectorAll('.grup-item').forEach(gEl => {
+    const nama = gEl.querySelector('.g-nama').value.trim();
+    const tipe = gEl.querySelector('.g-tipe').value;
+    const opsi = [];
+    gEl.querySelectorAll('.opsi-row').forEach(oEl => {
+      const oNama = oEl.querySelector('.o-nama').value.trim();
+      const oHarga = parseInt(oEl.querySelector('.o-harga').value) || 0;
+      if (oNama) opsi.push({ nama: oNama, harga: oHarga });
+    });
+    if (nama && opsi.length) res.push({ nama, tipe, opsi });
+  });
+  return res;
+}
 
 async function simpan() {
   const id = document.getElementById('m-id').value, nama = document.getElementById('m-nama').value.trim(), harga = parseInt(document.getElementById('m-harga').value), kategori = document.getElementById('m-kat').value;
