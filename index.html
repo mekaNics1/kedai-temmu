@@ -159,7 +159,12 @@ async function init() {
 function renderMenu() {
   const cTheme = t();
   const box = document.getElementById('menu-list'); box.innerHTML = '';
-  const list = kat === 'Semua' ? menus : menus.filter(m => m.kategori === kat);
+  const qCari = (document.getElementById('in-cari')?.value || '').trim().toLowerCase();
+  const list = menus.filter(m => (kat === 'Semua' || m.kategori === kat) && (!qCari || m.nama.toLowerCase().includes(qCari)));
+  if (list.length === 0) {
+    box.innerHTML = '<div class="col-span-2 text-center py-10 text-gray-400 text-sm">Menu "' + qCari + '" tidak ditemukan.</div>';
+    return;
+  }
     list.forEach(m => {
     const itemsMenu = Object.values(cart).filter(x => x.id === m.id);
     const q = itemsMenu.reduce((a, b) => a + b.qty, 0);
