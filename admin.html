@@ -243,25 +243,52 @@ document.getElementById('s-logo-old').value = '';
 document.getElementById('s-file').value = '';
 document.getElementById('s-logo-prev').src = 'https://placehold.co';
 }
-async function simpanSet() {
-const nama_resto = document.getElementById('s-nama').value.trim();
-const slogan = document.getElementById('s-slogan').value.trim();
-const nomor_wa = document.getElementById('s-wa').value.trim().replace(/[^0-9]/g, '');
-const warna_tema = document.getElementById('s-warna').value;
-if (!nama_resto || !nomor_wa) return alert('Nama restoran dan nomor WhatsApp wajib diisi!');
-const btn = document.getElementById('btn-save-set'); btn.innerText = 'Menyimpan...'; btn.disabled = true;
-let logo_url = document.getElementById('s-logo-old').value;
-const f = document.getElementById('s-file').files[0];
-if (f) {
-const fn = 'logo_' + Date.now() + '.' + f.name.split('.').pop();
-const { error: ue } = await db.storage.from('foto-menu').upload(fn, f);
-if (ue) { alert('Gagal upload logo: ' + ue.message); btn.innerText = 'Simpan Pengaturan'; btn.disabled = false; return; }
-logo_url = db.storage.from('foto-menu').getPublicUrl(fn).data.publicUrl;
+function isiSelectKategori() {
+  const list = (cfg.kategori_list || 'Makanan, Minuman, Camilan').split(',').map(x => x.trim()).filter(Boolean);
+  const sel = document.getElementById('m-kat');
+  if (sel) sel.innerHTML = list.map(k => '<option value="'+k+'">'+k+'</option>').join('');
 }
-const { error } = await db.from('pengaturan').upsert({ id: 1, nama_resto, slogan, logo_url, nomor_wa, warna_tema });
-btn.innerText = 'Simpan Pengaturan'; btn.disabled = false;
-if (error) alert('Gagal menyimpan pengaturan: ' + error.message);
-else { alert('Pengaturan berhasil disimpan!'); tutupSet(); muatSet(); }
+function prevQris() {
+  const f = document.getElementById('s-qris-file').files[0];
+  if (f) document.getElementById('s-qris-prev').src = URL.createObjectURL(f);
+}
+function hapusQris() {
+  document.getElementById('s-qris-old').value = '';
+  document.getElementById('s-qris-file').value = '';
+  document.getElementById('s-qris-prev').src = 'https://placehold.co';
+}
+
+async function simpanSet() {
+  const nama_resto = document.getElementById('s-nama').value.trim();
+  const slogan = document.getElementById('s-slogan').value.trim();
+  const nomor_wa = document.getElementById('s-wa').value.trim().replace(/[^0-9]/g, '');
+  const warna_tema = document.getElementById('s-warna').value;
+  const kategori_list = document.getElementById('s-kat').value.trim() || 'Makanan, Minuman, Camilan';
+  if (!nama_resto || !nomor_wa) return alert('Nama restoran dan nomor WhatsApp wajib diisi!');
+
+  const btn = document.getElementById('btn-save-set'); btn.innerText = 'Menyimpan...'; btn.disabled = true;
+  let logo_url = document.getElementById('s-logo-old').value;
+  const f = document.getElementById('s-file').files[0];
+  if (f) {
+    const fn = 'logo_' + Date.now() + '.' + f.name.split('.').pop();
+    const { error: ue } = await db.storage.from('foto-menu').upload(fn, f);
+    if (ue) { alert('Gagal upload logo: ' + ue.message); btn.innerText = 'Simpan Pengaturan'; btn.disabled = false; return; }
+    logo_url = db.storage.from('foto-menu').getPublicUrl(fn).data.publicUrl;
+  }
+
+  let qris_url = document.getElementById('s-qris-old').value;
+  const fq = document.getElementById('s-qris-file').files[0];
+  if (fq) {
+    const fnq = 'qris_' + Date.now() + '.' + fq.name.split('.').pop();
+    const { error: ueq } = await db.storage.from('foto-menu').upload(fnq, fq);
+    if (ueq) { alert('Gagal upload QRIS: ' + ueq.message); btn.innerText = 'Simpan Pengaturan'; btn.disabled = false; return; }
+    qris_url = db.storage.from('foto-menu').getPublicUrl(fnq).data.publicUrl;
+  }
+
+  const { error } = await db.from('pengaturan').upsert({ id: 1, nama_resto, slogan, logo_url, nomor_wa, warna_tema, kategori_list, qris_url });
+  btn.innerText = 'Simpan Pengaturan'; btn.disabled = false;
+  if (error) alert('Gagal menyimpan pengaturan: ' + error.message);
+  else { alert('Pengaturan berhasil disimpan!'); tutupSet(); muatSet(); }
 }
 function bukaQR() {
   document.getElementById('mod-qr').classList.remove('hidden');
