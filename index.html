@@ -95,17 +95,17 @@ let cfg = { nama_resto: 'Kedai Temmu', slogan: 'Scan, Pilih & Pesan', logo_url: 
 let menus = [], cart = {}, kat = 'Semua';
 
 const TEMA = {
-  orange:  { bg: 'bg-orange-600', text: 'text-orange-600', soft: 'bg-orange-50', border: 'border-orange-200' },
-  red:     { bg: 'bg-red-600',    text: 'text-red-600',    soft: 'bg-red-50',    border: 'border-red-200' },
-  emerald: { bg: 'bg-emerald-600',text: 'text-emerald-600',soft: 'bg-emerald-50',border: 'border-emerald-200' },
-  blue:    { bg: 'bg-blue-600',   text: 'text-blue-600',   soft: 'bg-blue-50',   border: 'border-blue-200' },
-  slate:   { bg: 'bg-slate-800',  text: 'text-slate-800',  soft: 'bg-slate-100', border: 'border-slate-300' }
+  orange:  { bg: 'bg-orange-600', grad: 'from-orange-600 to-orange-500', text: 'text-orange-600', soft: 'bg-orange-50', border: 'border-orange-200' },
+  red:     { bg: 'bg-red-600',    grad: 'from-red-600 to-rose-500',      text: 'text-red-600',    soft: 'bg-red-50',    border: 'border-red-200' },
+  emerald: { bg: 'bg-emerald-600',grad: 'from-emerald-600 to-teal-500',  text: 'text-emerald-600',soft: 'bg-emerald-50',border: 'border-emerald-200' },
+  blue:    { bg: 'bg-blue-600',   grad: 'from-blue-600 to-sky-500',      text: 'text-blue-600',   soft: 'bg-blue-50',   border: 'border-blue-200' },
+  slate:   { bg: 'bg-slate-800',  grad: 'from-slate-900 to-slate-700',   text: 'text-slate-800',  soft: 'bg-slate-100', border: 'border-slate-300' }
 };
 const t = () => TEMA[cfg.warna_tema] || TEMA.orange;
 
 const p = new URLSearchParams(location.search);
 const meja = p.get('kamar') || p.get('meja');
-if (meja) { document.getElementById('badge-meja').innerText = 'Kamar ' + meja; document.getElementById('in-meja').value = meja; }
+if (meja) { document.getElementById('txt-meja').innerText = 'Kamar ' + meja; document.getElementById('in-meja').value = meja; }
 const rp = n => 'Rp ' + n.toLocaleString('id-ID');
 
 function terapkanTema() {
@@ -115,15 +115,17 @@ function terapkanTema() {
   document.getElementById('resto-slogan').innerText = cfg.slogan || '';
   const logoEl = document.getElementById('resto-logo');
   if (cfg.logo_url) { logoEl.src = cfg.logo_url; logoEl.classList.remove('hidden'); }
-  else { logoEl.classList.add('hidden');}
+  else { logoEl.classList.add('hidden'); }
   
-  document.getElementById('app-header').className = c.bg + ' text-white p-4 sticky top-0 z-20 shadow transition-colors';
-  document.getElementById('badge-meja').className = 'bg-white ' + c.text + ' font-bold px-3 py-1 rounded-full text-sm shrink-0';
+  document.getElementById('app-header').className = 'bg-gradient-to-br ' + c.grad + ' text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-md transition-all';
+  document.getElementById('badge-meja').className = 'bg-white/95 backdrop-blur ' + c.text + ' font-extrabold px-3.5 py-1.5 rounded-2xl text-xs shadow-sm shrink-0 flex items-center gap-1';
   document.getElementById('tot-harga').className = 'text-lg font-bold ' + c.text;
   document.getElementById('btn-lihat').className = c.bg + ' text-white font-bold px-5 py-2.5 rounded-xl';
   document.getElementById('mod-tot').className = c.text;
   const tutup = cfg.buka === false;
-document.getElementById('banner-tutup').classList.toggle('hidden', !tutup);
+  document.getElementById('banner-tutup').classList.toggle('hidden', !tutup);
+  document.getElementById('dot-status').className = 'w-2 h-2 rounded-full ' + (tutup ? 'bg-red-300' : 'bg-green-300 animate-pulse');
+  document.getElementById('txt-status').innerText = tutup ? 'Resto Sedang Tutup' : 'Buka • Antar Kamar';
 }
 
 function renderTabs() {
