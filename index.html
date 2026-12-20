@@ -137,9 +137,7 @@ function renderMenu() {
   const cTheme = t();
   const box = document.getElementById('menu-list'); box.innerHTML = '';
   const list = kat === 'Semua' ? menus : menus.filter(m => m.kategori === kat);
-  list.forEach(m => {
-    const q = cart[m.id]?.qty || 0;
-      list.forEach(m => {
+    list.forEach(m => {
     const itemsMenu = Object.values(cart).filter(x => x.id === m.id);
     const q = itemsMenu.reduce((a, b) => a + b.qty, 0);
     const hasVar = Array.isArray(m.varian) && m.varian.length > 0;
