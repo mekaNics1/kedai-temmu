@@ -130,7 +130,12 @@ async function init() {
   renderTabs();
   const { data } = await db.from('menu').select('*').order('id');
   document.getElementById('loading').style.display = 'none';
-  menus = data || [];
+  menus = (data || []).map(m => {
+    if (typeof m.varian === 'string') {
+      try { m.varian = JSON.parse(m.varian); } catch (e) { m.varian = []; }
+    }
+    return m;
+  });
   renderMenu();
 }
 
