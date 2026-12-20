@@ -108,12 +108,15 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
       <label class="text-xs text-gray-500 block mb-1">Ketik Nomor Kamar:</label>
       <input id="qr-meja" type="text" value="1" oninput="buatQR()" placeholder="Contoh: 1, 2, VIP, Bungkus" class="w-full border rounded-lg p-2 text-center font-bold">
     </div>
-    <div class="p-4 bg-gray-50 rounded-xl border flex flex-col items-center">
-      <img id="qr-img" src="" alt="QR Code" class="w-48 h-48 bg-white p-2 rounded-lg border">
-      <p id="qr-label" class="font-bold text-base mt-2">KEDAI TEMMU - KAMAR 1</p>
-      <p id="qr-url" class="text-[11px] text-gray-500 break-all mt-1"></p>
+        <div id="kartu-qr" class="p-5 bg-white rounded-2xl border-2 border-gray-800 flex flex-col items-center shadow-sm">
+      <img id="qr-logo" src="" class="w-12 h-12 rounded-full object-cover border mb-1 hidden">
+      <p id="qr-resto" class="font-extrabold text-base tracking-wide uppercase">SEGO SAMBAL</p>
+      <span class="bg-gray-900 text-white text-xs font-bold px-3 py-0.5 rounded-full mt-1" id="qr-label">KAMAR 1</span>
+      <img id="qr-img" src="" alt="QR Code" class="w-44 h-44 my-3 p-1.5 border rounded-xl">
+      <p class="font-bold text-xs text-gray-800">SCAN UNTUK PESAN MAKANAN</p>
+      <p class="text-[10px] text-gray-500 mt-0.5">Pesanan diantar langsung ke kamar Anda</p>
     </div>
-    <a id="qr-dl" href="" target="_blank" class="block w-full bg-green-600 text-white font-bold py-2.5 rounded-xl">Buka &amp; Simpan Gambar QR</a>
+    <p class="text-[11px] text-gray-500">Tips: Screenshot kartu di atas untuk langsung dicetak/laminating.</p>
   </div>
 </div>
 <script>
