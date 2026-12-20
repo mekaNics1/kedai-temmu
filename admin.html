@@ -51,7 +51,16 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
     <input type="hidden" id="m-id"><input type="hidden" id="m-foto-old">
     <input id="m-nama" placeholder="Nama Makanan/Minuman *" class="w-full border rounded-lg p-2">
     <input id="m-harga" type="number" placeholder="Harga (contoh: 15000) *" class="w-full border rounded-lg p-2">
-    <select id="m-kat" class="w-full border rounded-lg p-2 bg-white"><option>Makanan</option><option>Minuman</option><option>Camilan</option></select>
+        <select id="m-kat" class="w-full border rounded-lg p-2 bg-white"><option>Makanan</option><option>Minuman</option><option>Camilan</option></select>
+    <div class="border-t pt-2">
+      <div class="flex justify-between items-center mb-1.5">
+        <label class="text-xs font-bold text-gray-700">Grup Varian / Topping (Opsional)</label>
+        <button type="button" onclick="tambahGrupVar()" class="text-xs bg-blue-50 text-blue-600 border border-blue-200 px-2 py-1 rounded-lg font-bold">+ Grup Varian</button>
+      </div>
+      <div id="var-builder" class="space-y-2 max-h-48 overflow-y-auto"></div>
+    </div>
+
+    
     <div><label class="text-xs text-gray-500">Pilih Foto dari Galeri:</label><input id="m-file" type="file" accept="image/*" class="w-full border rounded-lg p-1 text-xs mt-1"></div>
     <button onclick="simpan()" id="btn-save" class="w-full bg-green-600 text-white font-bold py-2.5 rounded-xl">Simpan Menu</button>
   </div>
