@@ -201,11 +201,10 @@ function bukaForm(m) {
   document.getElementById('m-nama').value = m ? m.nama : '';
   document.getElementById('m-harga').value = m ? m.harga : '';
   document.getElementById('m-kat').value = m ? m.kategori : 'Makanan';
-    document.getElementById('m-kat').value = m ? m.kategori : 'Makanan';
+  document.getElementById('m-kat').value = m ? m.kategori : 'Makanan';
   renderVarBuilder(m?.varian || []);
   document.getElementById('m-file').value = '';
   document.getElementById('mod').classList.remove('hidden');
-}
   document.getElementById('m-file').value = '';
   document.getElementById('mod').classList.remove('hidden');
 }
