@@ -18,7 +18,7 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
         <p id="resto-slogan" class="text-xs text-white/85 truncate">Scan, Pilih &amp; Pesan</p>
       </div>
     </div>
-    <span id="badge-meja" class="bg-white text-orange-600 font-bold px-3 py-1 rounded-full text-sm shrink-0">Meja -</span>
+    <span id="badge-meja" class="bg-white text-orange-600 font-bold px-3 py-1 rounded-full text-sm shrink-0">Kamar -</span>
   </div>
 </header>
 
@@ -64,8 +64,9 @@ const TEMA = {
 };
 const t = () => TEMA[cfg.warna_tema] || TEMA.orange;
 
-const meja = new URLSearchParams(location.search).get('meja');
-if (meja) { document.getElementById('badge-meja').innerText = 'Meja ' + meja; document.getElementById('in-meja').value = meja; }
+const p = new URLSearchParams(location.search);
+const meja = p.get('kamar') || p.get('meja');
+if (meja) { document.getElementById('badge-meja').innerText = 'Kamar ' + meja; document.getElementById('in-meja').value = meja; }
 const rp = n => 'Rp ' + n.toLocaleString('id-ID');
 
 function terapkanTema() {
