@@ -143,8 +143,8 @@ function terapkanTema() {
   
   document.getElementById('app-header').className = 'bg-gradient-to-br ' + c.grad + ' text-white px-4 pt-4 pb-5 rounded-b-3xl shadow-md transition-all';
   document.getElementById('badge-meja').className = 'bg-white/95 backdrop-blur ' + c.text + ' font-extrabold px-3.5 py-1.5 rounded-2xl text-xs shadow-sm shrink-0 flex items-center gap-1';
-  document.getElementById('tot-harga').className = 'text-lg font-bold ' + c.text;
-  document.getElementById('btn-lihat').className = c.bg + ' text-white font-bold px-5 py-2.5 rounded-xl';
+  document.getElementById('tot-harga').className = 'text-base font-extrabold text-white';
+  document.getElementById('btn-lihat').className = 'max-w-md mx-auto w-full ' + c.bg + ' text-white px-4 py-3.5 rounded-2xl shadow-xl flex justify-between items-center active:scale-[0.98] transition-transform';
   document.getElementById('mod-tot').className = c.text;
   const tutup = cfg.buka === false;
   document.getElementById('banner-tutup').classList.toggle('hidden', !tutup);
