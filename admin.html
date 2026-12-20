@@ -131,6 +131,7 @@ async function muatSet() {
       document.title = 'Admin - ' + cfg.nama_resto;
       document.getElementById('login-title').innerText = 'Admin ' + cfg.nama_resto;
       document.getElementById('admin-title').innerText = 'Admin ' + cfg.nama_resto;
+      renderStatusResto();
     }
   } catch (e) {}
 }
@@ -250,9 +251,26 @@ function buatQR() {
   const hostQR = 'api.' + 'qrserver.' + 'com';
   const qrApi = 'https://' + hostQR + '/v1/create-qr-code/?size=400x400&data=' + encodeURIComponent(link);
   document.getElementById('qr-img').src = qrApi;
-  document.getElementById('qr-label').innerText = (cfg.nama_resto || 'SEGO SAMBAL').toUpperCase() + ' - KAMAR ' + m;
-  document.getElementById('qr-url').innerText = link;
-  document.getElementById('qr-dl').href = qrApi;
+  document.getElementById('qr-resto').innerText = cfg.nama_resto || 'SEGO SAMBAL';
+  document.getElementById('qr-label').innerText = 'KAMAR ' + m;
+  const l = document.getElementById('qr-logo');
+  if (cfg.logo_url) { l.src = cfg.logo_url; l.classList.remove('hidden'); } else { l.classList.add('hidden'); }
+}
+
+function renderStatusResto() {
+  const buka = cfg.buka !== false;
+  document.getElementById('st-resto-txt').innerText = buka ? 'Status Resto: BUKA' : 'Status Resto: TUTUP';
+  document.getElementById('st-resto-txt').className = 'font-bold text-sm ' + (buka ? 'text-green-700' : 'text-red-600');
+  const btn = document.getElementById('btn-buka');
+  btn.innerText = buka ? 'Tutup Resto' : 'Buka Resto';
+  btn.className = (buka ? 'bg-red-600' : 'bg-green-600') + ' text-white text-xs font-bold px-3.5 py-2 rounded-lg';
+}
+
+async function toggleBuka() {
+  const statusBaru = !(cfg.buka !== false);
+  const { error } = await db.from('pengaturan').update({ buka: statusBaru }).eq('id', 1);
+  if (error) alert('Gagal mengubah status: ' + error.message);
+  else { cfg.buka = statusBaru; renderStatusResto(); }
 }
 cek();
 </script>
