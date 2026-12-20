@@ -236,7 +236,7 @@ const tutupQR = () => document.getElementById('mod-qr').classList.add('hidden');
 
 function buatQR() {
   const m = document.getElementById('qr-meja').value.trim() || '1';
-  const link = 'https://github.io' + encodeURIComponent(m);
+  const link = location.origin + '/kedai-temmu/' + '?kamar=' + encodeURIComponent(m);
   const hostQR = 'api.' + 'qrserver.' + 'com';
   const qrApi = 'https://' + hostQR + '/v1/create-qr-code/?size=400x400&data=' + encodeURIComponent(link);
   document.getElementById('qr-img').src = qrApi;
