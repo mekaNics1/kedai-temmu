@@ -139,21 +139,32 @@ function renderMenu() {
   const list = kat === 'Semua' ? menus : menus.filter(m => m.kategori === kat);
   list.forEach(m => {
     const q = cart[m.id]?.qty || 0;
+      list.forEach(m => {
+    const itemsMenu = Object.values(cart).filter(x => x.id === m.id);
+    const q = itemsMenu.reduce((a, b) => a + b.qty, 0);
+    const hasVar = Array.isArray(m.varian) && m.varian.length > 0;
+
     const c = document.createElement('div');
     c.className = 'bg-white rounded-xl border overflow-hidden flex flex-col justify-between ' + (!m.tersedia ? 'opacity-60' : '');
     const img = m.foto_url || 'https://placehold.co';
     c.innerHTML = '<div class="relative"><img src="'+img+'" class="w-full h-32 object-cover">' + (!m.tersedia ? '<span class="absolute inset-0 bg-black/60 text-white font-bold flex items-center justify-center text-sm">HABIS</span>' : '') + '</div>' +
-      '<div class="p-3"><span class="text-[10px] '+cTheme.text+' font-bold uppercase">'+m.kategori+'</span><h3 class="font-bold text-sm leading-tight">'+m.nama+'</h3><p class="'+cTheme.text+' font-bold text-sm mt-1">'+rp(m.harga)+'</p><div class="mt-2 act"></div></div>';
-        const act = c.querySelector('.act');
+      '<div class="p-3"><span class="text-[10px] '+cTheme.text+' font-bold uppercase">'+m.kategori+'</span><h3 class="font-bold text-sm leading-tight">'+m.nama+'</h3>' +
+      (hasVar ? '<p class="text-[10px] text-gray-500 truncate mt-0.5">Pilihan: '+m.varian.map(g => g.nama).join(', ')+'</p>' : '') +
+      '<p class="'+cTheme.text+' font-bold text-sm mt-1">'+rp(m.harga)+'</p><div class="mt-2 act"></div></div>';
+
+    const act = c.querySelector('.act');
     if (cfg.buka === false) act.innerHTML = '<button disabled class="w-full bg-gray-200 text-gray-500 text-xs py-1.5 rounded-lg font-medium">Resto Tutup</button>';
     else if (!m.tersedia) act.innerHTML = '<button disabled class="w-full bg-gray-200 text-gray-500 text-xs py-1.5 rounded-lg">Habis</button>';
     else if (q === 0) {
       const b = document.createElement('button'); b.innerText = '+ Tambah'; b.className = 'w-full '+cTheme.soft+' '+cTheme.text+' border '+cTheme.border+' text-xs py-1.5 rounded-lg font-bold';
-      b.onclick = () => ubah(m.id, 1); act.appendChild(b);
+      b.onclick = () => klikTambah(m); act.appendChild(b);
+    } else if (hasVar) {
+      act.innerHTML = '<div class="flex items-center justify-between '+cTheme.soft+' rounded-lg p-1 border"><span class="text-xs font-bold px-2 '+cTheme.text+'">'+q+' dipilih</span><button class="pls px-2.5 h-7 '+cTheme.bg+' rounded font-bold text-white text-xs">+ Varian</button></div>';
+      act.querySelector('.pls').onclick = () => klikTambah(m);
     } else {
       act.innerHTML = '<div class="flex items-center justify-between '+cTheme.soft+' rounded-lg p-1 border"><button class="min w-7 h-7 bg-white rounded font-bold '+cTheme.text+'">-</button><span class="font-bold text-sm">'+q+'</span><button class="pls w-7 h-7 '+cTheme.bg+' rounded font-bold text-white">+</button></div>';
-      act.querySelector('.min').onclick = () => ubah(m.id, -1);
-      act.querySelector('.pls').onclick = () => ubah(m.id, 1);
+      act.querySelector('.min').onclick = () => ubah(String(m.id), -1);
+      act.querySelector('.pls').onclick = () => ubah(String(m.id), 1);
     }
     box.appendChild(c);
   });
