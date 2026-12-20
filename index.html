@@ -161,7 +161,7 @@ function kirimWA() {
   const n = document.getElementById('in-nama').value.trim();
   const mj = document.getElementById('in-meja').value.trim();
   const cat = document.getElementById('in-catatan').value.trim();
-  if (!n || !mj) return alert('Isi Nama dan Nomor Meja dulu!');
+  if (!n || !mj) return alert('Isi Nama dan Nomor Kamar dulu!');
   const waNum = (cfg.nomor_wa || '6285285588004').replace(/[^0-9]/g, '');
   let txt = '*PESANAN BARU - ' + cfg.nama_resto.toUpperCase() + '*\nNama: *'+n+'*\nMeja: *'+mj+'*\n----------------\n', t = 0;
   Object.values(cart).forEach((i, idx) => { const s = i.harga * i.qty; t += s; txt += (idx+1)+'. '+i.nama+' ('+i.qty+'x) = '+rp(s)+'\n'; });
