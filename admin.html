@@ -94,16 +94,16 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
 <div id="mod-qr" class="fixed inset-0 bg-black/50 hidden z-40 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3 text-sm text-center">
     <div class="flex justify-between border-b pb-2">
-      <b class="text-base">Generator QR Meja</b>
+      <b class="text-base">Generator QR Kamar</b>
       <button onclick="tutupQR()" class="text-xl">&times;</button>
     </div>
     <div>
-      <label class="text-xs text-gray-500 block mb-1">Ketik Nomor Meja / Area:</label>
+      <label class="text-xs text-gray-500 block mb-1">Ketik Nomor Kamar:</label>
       <input id="qr-meja" type="text" value="1" oninput="buatQR()" placeholder="Contoh: 1, 2, VIP, Bungkus" class="w-full border rounded-lg p-2 text-center font-bold">
     </div>
     <div class="p-4 bg-gray-50 rounded-xl border flex flex-col items-center">
       <img id="qr-img" src="" alt="QR Code" class="w-48 h-48 bg-white p-2 rounded-lg border">
-      <p id="qr-label" class="font-bold text-base mt-2">KEDAI TEMMU - MEJA 1</p>
+      <p id="qr-label" class="font-bold text-base mt-2">KEDAI TEMMU - KAMAR 1</p>
       <p id="qr-url" class="text-[11px] text-gray-500 break-all mt-1"></p>
     </div>
     <a id="qr-dl" href="" target="_blank" class="block w-full bg-green-600 text-white font-bold py-2.5 rounded-xl">Buka &amp; Simpan Gambar QR</a>
