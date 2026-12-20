@@ -87,15 +87,14 @@ function terapkanTema() {
   const logoEl = document.getElementById('resto-logo');
   if (cfg.logo_url) { logoEl.src = cfg.logo_url; logoEl.classList.remove('hidden'); }
   else { logoEl.classList.add('hidden');
-  const tutup = cfg.buka === false;
-document.getElementById('banner-tutup').classList.toggle('hidden', !tutup);
-}
 
   document.getElementById('app-header').className = c.bg + ' text-white p-4 sticky top-0 z-20 shadow transition-colors';
   document.getElementById('badge-meja').className = 'bg-white ' + c.text + ' font-bold px-3 py-1 rounded-full text-sm shrink-0';
   document.getElementById('tot-harga').className = 'text-lg font-bold ' + c.text;
   document.getElementById('btn-lihat').className = c.bg + ' text-white font-bold px-5 py-2.5 rounded-xl';
   document.getElementById('mod-tot').className = c.text;
+  const tutup = cfg.buka === false;
+document.getElementById('banner-tutup').classList.toggle('hidden', !tutup);
 }
 
 function renderTabs() {
