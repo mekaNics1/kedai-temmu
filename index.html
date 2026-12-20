@@ -168,11 +168,87 @@ function renderMenu() {
   });
 }
 
-function ubah(id, d) {
-  const m = menus.find(x => x.id === id);
-  if (!cart[id]) cart[id] = { ...m, qty: 0 };
-  cart[id].qty += d;
-  if (cart[id].qty <= 0) delete cart[id];
+let menuAktif = null;
+
+function klikTambah(m) {
+  const hasVar = Array.isArray(m.varian) && m.varian.length > 0;
+  if (!hasVar) return ubah(String(m.id), 1, m, '', m.harga);
+
+  menuAktif = m;
+  document.getElementById('v-title').innerText = m.nama;
+  document.getElementById('v-base').innerText = 'Harga dasar: ' + rp(m.harga);
+  const box = document.getElementById('v-groups'); box.innerHTML = '';
+
+  m.varian.forEach((g, gi) => {
+    const isSingle = g.tipe === 'single';
+    const gDiv = document.createElement('div');
+    gDiv.className = 'border-b pb-3';
+    gDiv.innerHTML = '<div class="flex justify-between items-center mb-2"><b class="text-sm">'+g.nama+'</b>' +
+      '<span class="text-[10px] px-2 py-0.5 rounded-full font-bold '+(isSingle ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-600')+'">'+(isSingle ? 'Wajib pilih 1' : 'Opsional (Bisa >1)')+'</span></div><div class="opt-wrap space-y-1.5"></div>';
+
+    const optBox = gDiv.querySelector('.opt-wrap');
+    g.opsi.forEach((o, oi) => {
+      const lbl = document.createElement('label');
+      lbl.className = 'flex justify-between items-center p-2 border rounded-xl cursor-pointer hover:bg-gray-50';
+      lbl.innerHTML = '<div class="flex items-center gap-2">' +
+        '<input type="'+(isSingle ? 'radio' : 'checkbox')+'" name="vg_'+gi+'" value="'+oi+'" onchange="hitungTotalVarian()" class="accent-orange-600 w-4 h-4">' +
+        '<span class="font-medium">'+o.nama+'</span></div>' +
+        '<span class="text-xs font-bold text-gray-600">'+(o.harga > 0 ? '+' + rp(o.harga) : 'Gratis')+'</span>';
+      optBox.appendChild(lbl);
+    });
+    box.appendChild(gDiv);
+  });
+
+  hitungTotalVarian();
+  document.getElementById('mod-var').classList.remove('hidden');
+}
+
+function hitungTotalVarian() {
+  if (!menuAktif) return;
+  let total = menuAktif.harga;
+  menuAktif.varian.forEach((g, gi) => {
+    document.querySelectorAll('input[name="vg_'+gi+'"]:checked').forEach(inp => {
+      total += (g.opsi[parseInt(inp.value)]?.harga || 0);
+    });
+  });
+  const btn = document.getElementById('btn-add-var');
+  btn.className = 'w-full ' + t().bg + ' text-white font-bold py-3 rounded-xl';
+  btn.innerText = 'Tambah ke Pesanan - ' + rp(total);
+}
+
+function konfirmasiVarian() {
+  let total = menuAktif.harga;
+  const dipilih = [];
+
+  for (let gi = 0; gi < menuAktif.varian.length; gi++) {
+    const g = menuAktif.varian[gi];
+    const checked = Array.from(document.querySelectorAll('input[name="vg_'+gi+'"]:checked'));
+    if (g.tipe === 'single' && checked.length === 0) {
+      return alert('Silakan pilih "' + g.nama + '" terlebih dahulu!');
+    }
+    checked.forEach(inp => {
+      const o = g.opsi[parseInt(inp.value)];
+      if (o) {
+        total += (o.harga || 0);
+        dipilih.push(o.nama);
+      }
+    });
+  }
+
+  const labelVar = dipilih.join(', ');
+  const key = menuAktif.id + '_' + labelVar;
+  document.getElementById('mod-var').classList.add('hidden');
+  ubah(key, 1, menuAktif, labelVar, total);
+}
+
+function ubah(key, d, menuObj, varianNama, hargaFinal) {
+  if (!cart[key]) {
+    const m = menuObj || menus.find(x => String(x.id) === String(key));
+    const namaTampil = varianNama ? m.nama + ' (' + varianNama + ')' : m.nama;
+    cart[key] = { ...m, key, nama: namaTampil, harga: hargaFinal ?? m.harga, qty: 0 };
+  }
+  cart[key].qty += d;
+  if (cart[key].qty <= 0) delete cart[key];
   renderMenu();
   const arr = Object.values(cart);
   const ti = arr.reduce((a, b) => a + b.qty, 0);
@@ -186,11 +262,14 @@ function bukaModal() {
   const l = document.getElementById('list-cart'); l.innerHTML = ''; let t = 0;
   Object.values(cart).forEach(i => {
     const s = i.harga * i.qty; t += s;
-    l.innerHTML += '<div class="flex justify-between border-b pb-1"><div><b>'+i.nama+'</b><br><span class="text-xs text-gray-500">'+i.qty+' x '+rp(i.harga)+'</span></div><b>'+rp(s)+'</b></div>';
+    l.innerHTML += '<div class="flex justify-between items-center border-b pb-1.5"><div><b>'+i.nama+'</b><br><span class="text-xs text-gray-500">'+i.qty+' x '+rp(i.harga)+'</span></div>' +
+      '<div class="flex items-center gap-2"><button onclick="ubah(\''+i.key+'\',-1);bukaModal()" class="w-6 h-6 bg-gray-100 rounded font-bold">-</button><b>'+rp(s)+'</b><button onclick="ubah(\''+i.key+'\',1);bukaModal()" class="w-6 h-6 bg-gray-100 rounded font-bold">+</button></div></div>';
   });
   document.getElementById('mod-tot').innerText = rp(t);
+  cekBayar();
   document.getElementById('modal').classList.remove('hidden');
 }
+
 const tutupModal = () => document.getElementById('modal').classList.add('hidden');
 
 function cekBayar() {
