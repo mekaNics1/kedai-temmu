@@ -135,11 +135,12 @@ function renderTabs() {
   kList.forEach(k => {
     const b = document.createElement('button');
     b.innerText = k;
-    b.className = (kat === k ? c.bg + ' text-white' : 'bg-white text-gray-700 border') + ' px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap';
+    b.className = (kat === k ? c.bg + ' text-white shadow-sm font-bold' : 'bg-white text-gray-600 border border-gray-200 font-medium') + ' px-4 py-1.5 rounded-full text-xs whitespace-nowrap transition-all active:scale-95';
     b.onclick = () => { kat = k; renderTabs(); renderMenu(); };
     el.appendChild(b);
   });
 }
+
 async function init() {
   const { data: set } = await db.from('pengaturan').select('*').eq('id', 1).single();
   if (set) cfg = set;
@@ -165,30 +166,43 @@ function renderMenu() {
     box.innerHTML = '<div class="col-span-2 text-center py-10 text-gray-400 text-sm">Menu "' + qCari + '" tidak ditemukan.</div>';
     return;
   }
-    list.forEach(m => {
+      list.forEach(m => {
     const itemsMenu = Object.values(cart).filter(x => x.id === m.id);
     const q = itemsMenu.reduce((a, b) => a + b.qty, 0);
     const hasVar = Array.isArray(m.varian) && m.varian.length > 0;
 
     const c = document.createElement('div');
-    c.className = 'bg-white rounded-xl border overflow-hidden flex flex-col justify-between ' + (!m.tersedia ? 'opacity-60' : '');
+    c.className = 'group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between ' + (!m.tersedia ? 'opacity-65' : '');
     const img = m.foto_url || 'https://placehold.co';
-    c.innerHTML = '<div class="relative"><img src="'+img+'" class="w-full h-32 object-cover">' + (!m.tersedia ? '<span class="absolute inset-0 bg-black/60 text-white font-bold flex items-center justify-center text-sm">HABIS</span>' : '') + '</div>' +
-      '<div class="p-3"><span class="text-[10px] '+cTheme.text+' font-bold uppercase">'+m.kategori+'</span><h3 class="font-bold text-sm leading-tight">'+m.nama+'</h3>' +
-      (hasVar ? '<p class="text-[10px] text-gray-500 truncate mt-0.5">Pilihan: '+m.varian.map(g => g.nama).join(', ')+'</p>' : '') +
-      '<p class="'+cTheme.text+' font-bold text-sm mt-1">'+rp(m.harga)+'</p><div class="mt-2 act"></div></div>';
+    c.innerHTML = '<div class="relative overflow-hidden bg-gray-100">' +
+      '<img src="'+img+'" class="w-full h-36 object-cover group-hover:scale-105 transition-transform duration-300">' +
+      '<span class="absolute top-2 left-2 bg-black/55 backdrop-blur-sm text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full">'+m.kategori+'</span>' +
+      (!m.tersedia ? '<span class="absolute inset-0 bg-black/60 backdrop-blur-[1px] text-white font-extrabold flex items-center justify-center text-xs tracking-widest">HABIS</span>' : '') +
+      '</div>' +
+      '<div class="p-3 flex-1 flex flex-col justify-between">' +
+        '<div>' +
+          '<h3 class="font-bold text-sm text-gray-800 leading-snug line-clamp-2">'+m.nama+'</h3>' +
+          (hasVar ? '<p class="text-[10px] text-gray-400 truncate mt-0.5">+ '+m.varian.map(g => g.nama).join(', ')+'</p>' : '') +
+        '</div>' +
+        '<div class="mt-2.5">' +
+          '<p class="'+cTheme.text+' font-extrabold text-sm mb-2">'+rp(m.harga)+'</p>' +
+          '<div class="act"></div>' +
+        '</div>' +
+      '</div>';
 
     const act = c.querySelector('.act');
-    if (cfg.buka === false) act.innerHTML = '<button disabled class="w-full bg-gray-200 text-gray-500 text-xs py-1.5 rounded-lg font-medium">Resto Tutup</button>';
-    else if (!m.tersedia) act.innerHTML = '<button disabled class="w-full bg-gray-200 text-gray-500 text-xs py-1.5 rounded-lg">Habis</button>';
+    if (cfg.buka === false) act.innerHTML = '<button disabled class="w-full bg-gray-100 text-gray-400 text-xs py-2 rounded-xl font-semibold">Resto Tutup</button>';
+    else if (!m.tersedia) act.innerHTML = '<button disabled class="w-full bg-gray-100 text-gray-400 text-xs py-2 rounded-xl font-semibold">Habis</button>';
     else if (q === 0) {
-      const b = document.createElement('button'); b.innerText = '+ Tambah'; b.className = 'w-full '+cTheme.soft+' '+cTheme.text+' border '+cTheme.border+' text-xs py-1.5 rounded-lg font-bold';
+      const b = document.createElement('button');
+      b.innerText = '+ Tambah';
+      b.className = 'w-full '+cTheme.soft+' '+cTheme.text+' border '+cTheme.border+' text-xs py-2 rounded-xl font-bold active:scale-95 transition-transform';
       b.onclick = () => klikTambah(m); act.appendChild(b);
     } else if (hasVar) {
-      act.innerHTML = '<div class="flex items-center justify-between '+cTheme.soft+' rounded-lg p-1 border"><span class="text-xs font-bold px-2 '+cTheme.text+'">'+q+' dipilih</span><button class="pls px-2.5 h-7 '+cTheme.bg+' rounded font-bold text-white text-xs">+ Varian</button></div>';
+      act.innerHTML = '<div class="flex items-center justify-between '+cTheme.soft+' rounded-xl p-1 border '+cTheme.border+'"><span class="text-xs font-extrabold px-2 '+cTheme.text+'">'+q+'x</span><button class="pls px-2.5 h-7 '+cTheme.bg+' rounded-lg font-bold text-white text-xs active:scale-95">+ Varian</button></div>';
       act.querySelector('.pls').onclick = () => klikTambah(m);
     } else {
-      act.innerHTML = '<div class="flex items-center justify-between '+cTheme.soft+' rounded-lg p-1 border"><button class="min w-7 h-7 bg-white rounded font-bold '+cTheme.text+'">-</button><span class="font-bold text-sm">'+q+'</span><button class="pls w-7 h-7 '+cTheme.bg+' rounded font-bold text-white">+</button></div>';
+      act.innerHTML = '<div class="flex items-center justify-between '+cTheme.soft+' rounded-xl p-1 border '+cTheme.border+'"><button class="min w-7 h-7 bg-white rounded-lg shadow-sm font-extrabold '+cTheme.text+' active:scale-90">-</button><span class="font-extrabold text-sm text-gray-800">'+q+'</span><button class="pls w-7 h-7 '+cTheme.bg+' rounded-lg shadow-sm font-extrabold text-white active:scale-90">+</button></div>';
       act.querySelector('.min').onclick = () => ubah(String(m.id), -1);
       act.querySelector('.pls').onclick = () => ubah(String(m.id), 1);
     }
