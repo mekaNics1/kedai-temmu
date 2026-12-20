@@ -21,8 +21,11 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
     <span id="badge-meja" class="bg-white text-orange-600 font-bold px-3 py-1 rounded-full text-sm shrink-0">Kamar -</span>
   </div>
 </header>
-<div id="banner-tutup" class="hidden bg-red-600 text-white text-center text-xs font-bold py-2.5 px-4">
-  Maaf, dapur/resto sedang TUTUP sementara. Pemesanan belum dapat dilakukan.
+<div id="banner-tutup" class="hidden max-w-md mx-auto mt-3 px-4">
+  <div class="bg-red-50 border-2 border-red-500 text-red-700 rounded-2xl p-4 text-center shadow-sm">
+    <p class="font-extrabold text-base">MAAF, RESTO / DAPUR SEDANG TUTUP</p>
+    <p class="text-xs mt-1">Pemesanan sementara tidak tersedia. Silakan kembali lagi saat jam buka.</p>
+  </div>
 </div>
 
 <div class="max-w-md mx-auto px-4 pt-3 flex gap-2 overflow-x-auto" id="kat-tabs"></div>
@@ -129,8 +132,9 @@ function renderMenu() {
     const img = m.foto_url || 'https://placehold.co';
     c.innerHTML = '<div class="relative"><img src="'+img+'" class="w-full h-32 object-cover">' + (!m.tersedia ? '<span class="absolute inset-0 bg-black/60 text-white font-bold flex items-center justify-center text-sm">HABIS</span>' : '') + '</div>' +
       '<div class="p-3"><span class="text-[10px] '+cTheme.text+' font-bold uppercase">'+m.kategori+'</span><h3 class="font-bold text-sm leading-tight">'+m.nama+'</h3><p class="'+cTheme.text+' font-bold text-sm mt-1">'+rp(m.harga)+'</p><div class="mt-2 act"></div></div>';
-    const act = c.querySelector('.act');
-    if (!m.tersedia) act.innerHTML = '<button disabled class="w-full bg-gray-200 text-gray-500 text-xs py-1.5 rounded-lg">Habis</button>';
+        const act = c.querySelector('.act');
+    if (cfg.buka === false) act.innerHTML = '<button disabled class="w-full bg-gray-200 text-gray-500 text-xs py-1.5 rounded-lg font-medium">Resto Tutup</button>';
+    else if (!m.tersedia) act.innerHTML = '<button disabled class="w-full bg-gray-200 text-gray-500 text-xs py-1.5 rounded-lg">Habis</button>';
     else if (q === 0) {
       const b = document.createElement('button'); b.innerText = '+ Tambah'; b.className = 'w-full '+cTheme.soft+' '+cTheme.text+' border '+cTheme.border+' text-xs py-1.5 rounded-lg font-bold';
       b.onclick = () => ubah(m.id, 1); act.appendChild(b);
