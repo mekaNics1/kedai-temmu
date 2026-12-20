@@ -166,7 +166,7 @@ function kirimWA() {
   let txt = '*PESANAN BARU - ' + cfg.nama_resto.toUpperCase() + '*\nNama: *'+n+'*\nMeja: *'+mj+'*\n----------------\n', t = 0;
   Object.values(cart).forEach((i, idx) => { const s = i.harga * i.qty; t += s; txt += (idx+1)+'. '+i.nama+' ('+i.qty+'x) = '+rp(s)+'\n'; });
   txt += '----------------\n*TOTAL: '+rp(t)+'*\n' + (cat ? 'Catatan: _'+cat+'_' : '');
-  location.href = 'https://whatsapp.com' + waNum + '&text=' + encodeURIComponent(txt);
+    location.href = 'https://api.' + 'https://whatsapp.com' + waNum + '&text=' + encodeURIComponent(txt);
 }
 init();
 </script>
