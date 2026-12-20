@@ -165,9 +165,22 @@ async function simpan() {
     if (ue) { alert('Gagal upload foto: ' + ue.message); btn.innerText = 'Simpan Menu'; btn.disabled = false; return; }
     foto_url = db.storage.from('foto-menu').getPublicUrl(fn).data.publicUrl;
   }
-  const res = id ? await db.from('menu').update({ nama, harga, kategori, foto_url }).eq('id', id) : await db.from('menu').insert([{ nama, harga, kategori, foto_url, tersedia: true }]);
+    const res = id ? await db.from('menu').update({ nama, harga, kategori, foto_url }).eq('id', id) : await db.from('menu').insert([{ nama, harga, kategori, foto_url, tersedia: true }]);
   btn.innerText = 'Simpan Menu'; btn.disabled = false;
-document.getElementById('mod-set').classList.add('hidden');
+  if (res.error) alert('Gagal: ' + res.error.message); else { tutupForm(); muat(); }
+}
+
+function bukaSet() {
+  document.getElementById('s-logo-old').value = cfg.logo_url || '';
+  document.getElementById('s-logo-prev').src = cfg.logo_url || 'https://placehold.co';
+  document.getElementById('s-file').value = '';
+  document.getElementById('s-nama').value = cfg.nama_resto || '';
+  document.getElementById('s-slogan').value = cfg.slogan || '';
+  document.getElementById('s-wa').value = cfg.nomor_wa || '';
+  document.getElementById('s-warna').value = cfg.warna_tema || 'orange';
+  document.getElementById('mod-set').classList.remove('hidden');
+}
+const tutupSet = () => document.getElementById('mod-set').classList.add('hidden');
 function prevLogo() {
 const f = document.getElementById('s-file').files[0];
 if (f) document.getElementById('s-logo-prev').src = URL.createObjectURL(f);
@@ -175,7 +188,7 @@ if (f) document.getElementById('s-logo-prev').src = URL.createObjectURL(f);
 function hapusLogo() {
 document.getElementById('s-logo-old').value = '';
 document.getElementById('s-file').value = '';
-document.getElementById('s-logo-prev').src = 'placehold.co';
+document.getElementById('s-logo-prev').src = 'https://placehold.co';
 }
 async function simpanSet() {
 const nama_resto = document.getElementById('s-nama').value.trim();
@@ -198,3 +211,6 @@ if (error) alert('Gagal menyimpan pengaturan: ' + error.message);
 else { alert('Pengaturan berhasil disimpan!'); tutupSet(); muatSet(); }
 }
 cek();
+</script>
+</body>
+</html>)
