@@ -338,8 +338,21 @@ function bukaModal() {
 
 const tutupModal = () => document.getElementById('modal').classList.add('hidden');
 
+function pilihBayar(val) {
+  document.getElementById('in-bayar').value = val;
+  cekBayar();
+}
+
 function cekBayar() {
+  const c = t();
   const isQris = document.getElementById('in-bayar').value.includes('QRIS');
+  document.getElementById('opt-tunai').className = !isQris
+    ? 'p-2.5 rounded-xl border-2 ' + c.border + ' ' + c.soft + ' text-left transition-all'
+    : 'p-2.5 rounded-xl border border-gray-200 bg-white text-left transition-all';
+  document.getElementById('opt-qris').className = isQris
+    ? 'p-2.5 rounded-xl border-2 ' + c.border + ' ' + c.soft + ' text-left transition-all'
+    : 'p-2.5 rounded-xl border border-gray-200 bg-white text-left transition-all';
+
   const box = document.getElementById('box-qris');
   if (isQris && cfg.qris_url) {
     document.getElementById('img-qris').src = cfg.qris_url;
