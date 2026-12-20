@@ -274,7 +274,8 @@ async function simpan() {
     if (ue) { alert('Gagal upload foto: ' + ue.message); btn.innerText = 'Simpan Menu'; btn.disabled = false; return; }
     foto_url = db.storage.from('foto-menu').getPublicUrl(fn).data.publicUrl;
   }
-    const res = id ? await db.from('menu').update({ nama, harga, kategori, foto_url }).eq('id', id) : await db.from('menu').insert([{ nama, harga, kategori, foto_url, tersedia: true }]);
+      const varian = ambilDataVar();
+  const res = id ? await db.from('menu').update({ nama, harga, kategori, foto_url }).eq('id', id) : await db.from('menu').insert([{ nama, harga, kategori, foto_url, tersedia: true }]);
   btn.innerText = 'Simpan Menu'; btn.disabled = false;
   if (res.error) alert('Gagal: ' + res.error.message); else { tutupForm(); muat(); }
 }
