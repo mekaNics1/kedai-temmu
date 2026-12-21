@@ -185,39 +185,59 @@ async function init() {
 
 function renderMenu() {
   const cTheme = t();
-  const box = document.getElementById('menu-list'); box.innerHTML = '';
+  const isList = cfg.tampilan_menu === 'list';
+  const box = document.getElementById('menu-list');
+  box.className = isList ? 'space-y-2.5' : 'grid grid-cols-2 gap-3';
+  box.innerHTML = '';
+
   const qCari = (document.getElementById('in-cari')?.value || '').trim().toLowerCase();
   const list = menus.filter(m => (kat === 'Semua' || m.kategori === kat) && (!qCari || m.nama.toLowerCase().includes(qCari)));
   if (list.length === 0) {
     box.innerHTML = '<div class="col-span-2 text-center py-10 text-gray-400 text-sm">Menu "' + qCari + '" tidak ditemukan.</div>';
     return;
   }
-      list.forEach(m => {
+
+  list.forEach(m => {
     const itemsMenu = Object.values(cart).filter(x => x.id === m.id);
     const q = itemsMenu.reduce((a, b) => a + b.qty, 0);
     const hasVar = Array.isArray(m.varian) && m.varian.length > 0;
+    const img = m.foto_url || 'https://placehold.co';
 
     const c = document.createElement('div');
-    c.className = 'group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between ' + (!m.tersedia ? 'opacity-65' : '');
-    const img = m.foto_url || 'https://placehold.co';
-    c.innerHTML = '<div class="relative overflow-hidden bg-gray-100">' +
-      '<img src="'+img+'" class="w-full h-36 object-cover group-hover:scale-105 transition-transform duration-300">' +
-      '<span class="absolute top-2 left-2 bg-black/55 backdrop-blur-sm text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full">'+m.kategori+'</span>' +
-      (!m.tersedia ? '<span class="absolute inset-0 bg-black/60 backdrop-blur-[1px] text-white font-extrabold flex items-center justify-center text-xs tracking-widest">HABIS</span>' : '') +
-      '</div>' +
-      '<div class="p-3 flex-1 flex flex-col justify-between">' +
-        '<div>' +
+    if (isList) {
+      c.className = 'bg-white rounded-2xl border border-gray-100 shadow-sm p-2.5 flex gap-3 items-center ' + (!m.tersedia ? 'opacity-65' : '');
+      c.innerHTML = '<div class="relative w-20 h-20 rounded-xl overflow-hidden bg-gray-100 shrink-0">' +
+        '<img src="'+img+'" class="w-full h-full object-cover">' +
+        (!m.tersedia ? '<span class="absolute inset-0 bg-black/60 text-white font-extrabold flex items-center justify-center text-[10px]">HABIS</span>' : '') +
+        '</div>' +
+        '<div class="flex-1 min-w-0">' +
+          '<span class="text-[10px] '+cTheme.text+' font-bold uppercase">'+m.kategori+'</span>' +
           '<h3 class="font-bold text-sm text-gray-800 leading-snug line-clamp-2">'+m.nama+'</h3>' +
-          (hasVar ? '<p class="text-[10px] text-gray-400 truncate mt-0.5">+ '+m.varian.map(g => g.nama).join(', ')+'</p>' : '') +
+          (hasVar ? '<p class="text-[10px] text-gray-400 truncate">+ '+m.varian.map(g => g.nama).join(', ')+'</p>' : '') +
+          '<p class="'+cTheme.text+' font-extrabold text-sm mt-1">'+rp(m.harga)+'</p>' +
         '</div>' +
-        '<div class="mt-2.5">' +
-          '<p class="'+cTheme.text+' font-extrabold text-sm mb-2">'+rp(m.harga)+'</p>' +
-          '<div class="act"></div>' +
+        '<div class="act shrink-0 w-24"></div>';
+    } else {
+      c.className = 'group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between ' + (!m.tersedia ? 'opacity-65' : '');
+      c.innerHTML = '<div class="relative overflow-hidden bg-gray-100">' +
+        '<img src="'+img+'" class="w-full h-36 object-cover group-hover:scale-105 transition-transform duration-300">' +
+        '<span class="absolute top-2 left-2 bg-black/55 backdrop-blur-sm text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full">'+m.kategori+'</span>' +
+        (!m.tersedia ? '<span class="absolute inset-0 bg-black/60 backdrop-blur-[1px] text-white font-extrabold flex items-center justify-center text-xs tracking-widest">HABIS</span>' : '') +
         '</div>' +
-      '</div>';
+        '<div class="p-3 flex-1 flex flex-col justify-between">' +
+          '<div>' +
+            '<h3 class="font-bold text-sm text-gray-800 leading-snug line-clamp-2">'+m.nama+'</h3>' +
+            (hasVar ? '<p class="text-[10px] text-gray-400 truncate mt-0.5">+ '+m.varian.map(g => g.nama).join(', ')+'</p>' : '') +
+          '</div>' +
+          '<div class="mt-2.5">' +
+            '<p class="'+cTheme.text+' font-extrabold text-sm mb-2">'+rp(m.harga)+'</p>' +
+            '<div class="act"></div>' +
+          '</div>' +
+        '</div>';
+    }
 
     const act = c.querySelector('.act');
-    if (cfg.buka === false) act.innerHTML = '<button disabled class="w-full bg-gray-100 text-gray-400 text-xs py-2 rounded-xl font-semibold">Resto Tutup</button>';
+    if (cfg.buka === false) act.innerHTML = '<button disabled class="w-full bg-gray-100 text-gray-400 text-xs py-2 rounded-xl font-semibold">Tutup</button>';
     else if (!m.tersedia) act.innerHTML = '<button disabled class="w-full bg-gray-100 text-gray-400 text-xs py-2 rounded-xl font-semibold">Habis</button>';
     else if (q === 0) {
       const b = document.createElement('button');
@@ -225,7 +245,7 @@ function renderMenu() {
       b.className = 'w-full '+cTheme.soft+' '+cTheme.text+' border '+cTheme.border+' text-xs py-2 rounded-xl font-bold active:scale-95 transition-transform';
       b.onclick = () => klikTambah(m); act.appendChild(b);
     } else if (hasVar) {
-      act.innerHTML = '<div class="flex items-center justify-between '+cTheme.soft+' rounded-xl p-1 border '+cTheme.border+'"><span class="text-xs font-extrabold px-2 '+cTheme.text+'">'+q+'x</span><button class="pls px-2.5 h-7 '+cTheme.bg+' rounded-lg font-bold text-white text-xs active:scale-95">+ Varian</button></div>';
+      act.innerHTML = '<div class="flex items-center justify-between '+cTheme.soft+' rounded-xl p-1 border '+cTheme.border+'"><span class="text-xs font-extrabold px-1.5 '+cTheme.text+'">'+q+'x</span><button class="pls px-2 h-7 '+cTheme.bg+' rounded-lg font-bold text-white text-[11px] active:scale-95">+ Var</button></div>';
       act.querySelector('.pls').onclick = () => klikTambah(m);
     } else {
       act.innerHTML = '<div class="flex items-center justify-between '+cTheme.soft+' rounded-xl p-1 border '+cTheme.border+'"><button class="min w-7 h-7 bg-white rounded-lg shadow-sm font-extrabold '+cTheme.text+' active:scale-90">-</button><span class="font-extrabold text-sm text-gray-800">'+q+'</span><button class="pls w-7 h-7 '+cTheme.bg+' rounded-lg shadow-sm font-extrabold text-white active:scale-90">+</button></div>';
