@@ -526,11 +526,19 @@ function renderOrders() {
         '<span class="text-[11px] text-gray-500">' + (o.metode_bayar || '') + '</span>' +
         '<span class="font-extrabold text-sm text-orange-600">Rp ' + Number(o.total_harga).toLocaleString('id-ID') + '</span>' +
       '</div>' +
-      '<div class="grid grid-cols-3 gap-1.5 pt-1">' +
-        '<button onclick="setStatusOrder(' + o.id + ',\'Selesai\')" class="bg-green-600 text-white font-bold py-1.5 rounded-lg">✔ Selesai</button>' +
-        '<button onclick="setStatusOrder(' + o.id + ',\'Batal\')" class="bg-gray-100 text-gray-700 font-bold py-1.5 rounded-lg">✖ Batal</button>' +
-        '<button onclick="hapusOrder(' + o.id + ')" class="bg-red-50 text-red-600 border border-red-200 font-bold py-1.5 rounded-lg">Hapus</button>' +
-      '</div>';
+            (o.status === 'Pending'
+        ? '<div class="grid grid-cols-3 gap-1.5 pt-1">' +
+            '<button onclick="setStatusOrder(' + o.id + ',\'Selesai\')" class="bg-green-600 text-white font-bold py-1.5 rounded-lg">✔ Selesai</button>' +
+            '<button onclick="setStatusOrder(' + o.id + ',\'Batal\')" class="bg-gray-100 text-gray-700 font-bold py-1.5 rounded-lg">✖ Batal</button>' +
+            '<button onclick="hapusOrder(' + o.id + ')" class="bg-red-50 text-red-600 border border-red-200 font-bold py-1.5 rounded-lg">Hapus</button>' +
+          '</div>'
+        : '<div class="flex justify-between items-center pt-1.5 border-t border-dashed">' +
+            '<span class="font-bold ' + (o.status === 'Selesai' ? 'text-green-600' : 'text-red-500') + '">' + (o.status === 'Selesai' ? '✔ Sudah Selesai' : '✖ Dibatalkan') + '</span>' +
+            '<div class="flex gap-1.5">' +
+              '<button onclick="setStatusOrder(' + o.id + ',\'Pending\')" class="text-[11px] bg-gray-100 text-gray-600 px-2.5 py-1 rounded-lg font-medium">Ubah</button>' +
+              '<button onclick="hapusOrder(' + o.id + ')" class="text-[11px] bg-red-50 text-red-600 px-2.5 py-1 rounded-lg font-medium">Hapus</button>' +
+            '</div>' +
+          '</div>');
     box.appendChild(d);
   });
 }
