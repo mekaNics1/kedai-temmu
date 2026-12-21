@@ -285,8 +285,10 @@ function klikTambah(m) {
         (habis
           ? '<span class="text-[10px] font-extrabold bg-red-100 text-red-600 px-2 py-0.5 rounded-full">Habis</span>'
           : '<span class="text-xs font-bold text-gray-600">'+(o.harga > 0 ? '+' + rp(o.harga) : 'Gratis')+'</span>');
-      optBox.appendChild(lbl);
+            optBox.appendChild(lbl);
     });
+    box.appendChild(gDiv);
+  });
 
   hitungTotalVarian();
   document.getElementById('mod-var').classList.remove('hidden');
