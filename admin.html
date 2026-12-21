@@ -27,20 +27,50 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
     <button onclick="logout()" class="text-xs bg-red-600 px-3 py-1.5 rounded-lg font-bold">Keluar</button>
   </header>
 
-  <main class="max-w-md mx-auto p-4">
-    <div class="grid grid-cols-2 gap-2 mb-4">
-      <button onclick="bukaForm()" class="bg-orange-600 text-white font-bold py-3 px-2 rounded-xl shadow text-sm">+ Tambah Menu</button>
-      <button onclick="bukaSet()" class="bg-gray-800 text-white font-bold py-3 px-2 rounded-xl shadow text-sm">&#9881; Pengaturan Toko</button>
+    <main class="max-w-md mx-auto p-4">
+    <div class="grid grid-cols-2 gap-2 bg-gray-200 p-1 rounded-xl mb-4">
+      <button id="tab-menu" onclick="pindahTab('menu')" class="bg-white text-gray-900 font-bold py-2 rounded-lg text-xs shadow-sm">🍽 Kelola Menu</button>
+      <button id="tab-order" onclick="pindahTab('order')" class="text-gray-600 font-bold py-2 rounded-lg text-xs">📊 Riwayat &amp; Omzet</button>
     </div>
-    <button onclick="bukaQR()" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl shadow text-sm mb-4">📱 Buat QR Code Kamar</button>
-        <div class="bg-white p-3 rounded-xl border mb-4 flex justify-between items-center shadow-sm">
-      <div>
-        <p class="font-bold text-sm" id="st-resto-txt">Status Resto: BUKA</p>
-        <p class="text-[11px] text-gray-500">Tamu dapat mengirim pesanan</p>
+
+    <div id="sec-menu">
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button onclick="bukaForm()" class="bg-orange-600 text-white font-bold py-3 px-2 rounded-xl shadow text-sm">+ Tambah Menu</button>
+        <button onclick="bukaSet()" class="bg-gray-800 text-white font-bold py-3 px-2 rounded-xl shadow text-sm">⚙ Pengaturan Toko</button>
       </div>
-      <button onclick="toggleBuka()" id="btn-buka" class="bg-green-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Tutup Resto</button>
+      <button onclick="bukaQR()" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl shadow text-sm mb-4">📱 Buat QR Code Kamar</button>
+      <div class="bg-white p-3 rounded-xl border mb-4 flex justify-between items-center shadow-sm">
+        <div>
+          <p class="font-bold text-sm" id="st-resto-txt">Status Resto: BUKA</p>
+          <p class="text-[11px] text-gray-500">Tamu dapat mengirim pesanan</p>
+        </div>
+        <button onclick="toggleBuka()" id="btn-buka" class="bg-green-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg">Tutup Resto</button>
+      </div>
+      <div id="list" class="space-y-3"></div>
     </div>
-    <div id="list" class="space-y-3"></div>
+
+    <div id="sec-order" class="hidden space-y-3">
+      <div class="grid grid-cols-2 gap-2">
+        <div class="bg-white p-3 rounded-xl border shadow-sm">
+          <p class="text-[11px] text-gray-500">Omzet Hari Ini (Selesai)</p>
+          <p id="omzet-hari" class="text-base font-extrabold text-green-600 mt-0.5">Rp 0</p>
+        </div>
+        <div class="bg-white p-3 rounded-xl border shadow-sm">
+          <p class="text-[11px] text-gray-500">Omzet Bulan Ini (Selesai)</p>
+          <p id="omzet-bulan" class="text-base font-extrabold text-orange-600 mt-0.5">Rp 0</p>
+        </div>
+      </div>
+      <div class="flex justify-between items-center">
+        <select id="fil-status" onchange="renderOrders()" class="border rounded-lg px-2.5 py-1.5 text-xs bg-white font-bold">
+          <option value="Semua">Semua Status</option>
+          <option value="Pending">Pending (Baru)</option>
+          <option value="Selesai">Selesai / Lunas</option>
+          <option value="Batal">Dibatalkan</option>
+        </select>
+        <button onclick="muatOrders()" class="text-xs bg-white border px-3 py-1.5 rounded-lg font-bold">🔄 Refresh</button>
+      </div>
+      <div id="order-list" class="space-y-3"></div>
+    </div>
   </main>
 </div>
 
@@ -164,7 +194,7 @@ async function cek() {
   const { data: { session } } = await db.auth.getSession();
   document.getElementById('login-box').classList.toggle('hidden', !!session);
   document.getElementById('dash-box').classList.toggle('hidden', !session);
-  if (session) { muatSet(); muat(); }
+  if (session) { muatSet(); muat(); muatOrders(); }
 }
 
 async function login() {
@@ -432,6 +462,90 @@ async function toggleBuka() {
   const { error } = await db.from('pengaturan').update({ buka: statusBaru }).eq('id', 1);
   if (error) alert('Gagal mengubah status: ' + error.message);
   else { cfg.buka = statusBaru; renderStatusResto(); }
+}
+
+let orders = [];
+function pindahTab(tab) {
+  const isMenu = tab === 'menu';
+  document.getElementById('sec-menu').classList.toggle('hidden', !isMenu);
+  document.getElementById('sec-order').classList.toggle('hidden', isMenu);
+  document.getElementById('tab-menu').className = isMenu ? 'bg-white text-gray-900 font-bold py-2 rounded-lg text-xs shadow-sm' : 'text-gray-600 font-bold py-2 rounded-lg text-xs';
+  document.getElementById('tab-order').className = !isMenu ? 'bg-white text-gray-900 font-bold py-2 rounded-lg text-xs shadow-sm' : 'text-gray-600 font-bold py-2 rounded-lg text-xs';
+  if (!isMenu) muatOrders();
+}
+
+async function muatOrders() {
+  const { data } = await db.from('pesanan').select('*').order('id', { ascending: false }).limit(100);
+  orders = data || [];
+  hitungOmzet();
+  renderOrders();
+}
+
+function hitungOmzet() {
+  const now = new Date();
+  const tglIni = now.toDateString();
+  const blnIni = now.getMonth() + '-' + now.getFullYear();
+  let omzHari = 0, omzBulan = 0;
+
+  orders.forEach(o => {
+    if (o.status !== 'Selesai') return;
+    const d = new Date(o.created_at);
+    const nom = Number(o.total_harga) || 0;
+    if (d.toDateString() === tglIni) omzHari += nom;
+    if ((d.getMonth() + '-' + d.getFullYear()) === blnIni) omzBulan += nom;
+  });
+
+  document.getElementById('omzet-hari').innerText = 'Rp ' + omzHari.toLocaleString('id-ID');
+  document.getElementById('omzet-bulan').innerText = 'Rp ' + omzBulan.toLocaleString('id-ID');
+}
+
+function renderOrders() {
+  const box = document.getElementById('order-list'); box.innerHTML = '';
+  const fil = document.getElementById('fil-status').value;
+  const list = fil === 'Semua' ? orders : orders.filter(o => o.status === fil);
+  if (!list.length) { box.innerHTML = '<p class="text-center text-xs text-gray-400 py-8">Belum ada data pesanan.</p>'; return; }
+
+  list.forEach(o => {
+    const waktu = new Date(o.created_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const badge = o.status === 'Selesai' ? 'bg-green-100 text-green-700' : (o.status === 'Batal' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-800');
+    const itemsHtml = (Array.isArray(o.items) ? o.items : []).map(i =>
+      '<li>• ' + i.nama + ' (' + i.qty + 'x) - Rp ' + Number(i.subtotal).toLocaleString('id-ID') +
+      (i.catatan ? '<br><span class="text-[11px] text-gray-500 italic ml-2">Catatan: ' + i.catatan + '</span>' : '') + '</li>'
+    ).join('');
+
+    const d = document.createElement('div');
+    d.className = 'bg-white p-3.5 rounded-xl border shadow-sm space-y-2 text-xs';
+    d.innerHTML =
+      '<div class="flex justify-between items-start border-b pb-2">' +
+        '<div><span class="font-extrabold text-sm text-gray-900">#' + o.id + ' • Kamar ' + o.nomor_kamar + '</span><p class="text-gray-600 font-medium">' + o.nama_pemesan + ' • ' + waktu + '</p></div>' +
+        '<span class="px-2 py-0.5 rounded-full font-bold text-[11px] ' + badge + '">' + o.status + '</span>' +
+      '</div>' +
+      '<ul class="space-y-1 text-gray-700">' + itemsHtml + '</ul>' +
+      (o.catatan ? '<p class="bg-gray-50 p-1.5 rounded text-[11px] text-gray-600">📝 ' + o.catatan + '</p>' : '') +
+      '<div class="flex justify-between items-center pt-1 border-t">' +
+        '<span class="text-[11px] text-gray-500">' + (o.metode_bayar || '') + '</span>' +
+        '<span class="font-extrabold text-sm text-orange-600">Rp ' + Number(o.total_harga).toLocaleString('id-ID') + '</span>' +
+      '</div>' +
+      '<div class="grid grid-cols-3 gap-1.5 pt-1">' +
+        '<button onclick="setStatusOrder(' + o.id + ',\'Selesai\')" class="bg-green-600 text-white font-bold py-1.5 rounded-lg">✔ Selesai</button>' +
+        '<button onclick="setStatusOrder(' + o.id + ',\'Batal\')" class="bg-gray-100 text-gray-700 font-bold py-1.5 rounded-lg">✖ Batal</button>' +
+        '<button onclick="hapusOrder(' + o.id + ')" class="bg-red-50 text-red-600 border border-red-200 font-bold py-1.5 rounded-lg">Hapus</button>' +
+      '</div>';
+    box.appendChild(d);
+  });
+}
+
+async function setStatusOrder(id, status) {
+  const { error } = await db.from('pesanan').update({ status }).eq('id', id);
+  if (error) alert('Gagal update: ' + error.message);
+  else muatOrders();
+}
+
+async function hapusOrder(id) {
+  if (!confirm('Hapus permanen riwayat pesanan #' + id + '?')) return;
+  const { error } = await db.from('pesanan').delete().eq('id', id);
+  if (error) alert('Gagal hapus: ' + error.message);
+  else muatOrders();
 }
 cek();
 </script>
