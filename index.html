@@ -276,16 +276,17 @@ function klikTambah(m) {
 
     const optBox = gDiv.querySelector('.opt-wrap');
     g.opsi.forEach((o, oi) => {
+      const habis = o.aktif === false;
       const lbl = document.createElement('label');
-      lbl.className = 'flex justify-between items-center p-2 border rounded-xl cursor-pointer hover:bg-gray-50';
+      lbl.className = 'flex justify-between items-center p-2.5 border rounded-xl ' + (habis ? 'bg-gray-100 opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-gray-50');
       lbl.innerHTML = '<div class="flex items-center gap-2">' +
-        '<input type="'+(isSingle ? 'radio' : 'checkbox')+'" name="vg_'+gi+'" value="'+oi+'" onchange="hitungTotalVarian()" class="accent-orange-600 w-4 h-4">' +
-        '<span class="font-medium">'+o.nama+'</span></div>' +
-        '<span class="text-xs font-bold text-gray-600">'+(o.harga > 0 ? '+' + rp(o.harga) : 'Gratis')+'</span>';
+        '<input type="'+(isSingle ? 'radio' : 'checkbox')+'" name="vg_'+gi+'" value="'+oi+'" '+(habis ? 'disabled' : 'onchange="hitungTotalVarian()"')+' class="accent-orange-600 w-4 h-4">' +
+        '<span class="font-medium '+(habis ? 'line-through text-gray-400' : '')+'">'+o.nama+'</span></div>' +
+        (habis
+          ? '<span class="text-[10px] font-extrabold bg-red-100 text-red-600 px-2 py-0.5 rounded-full">Habis</span>'
+          : '<span class="text-xs font-bold text-gray-600">'+(o.harga > 0 ? '+' + rp(o.harga) : 'Gratis')+'</span>');
       optBox.appendChild(lbl);
     });
-    box.appendChild(gDiv);
-  });
 
   hitungTotalVarian();
   document.getElementById('mod-var').classList.remove('hidden');
