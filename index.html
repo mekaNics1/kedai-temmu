@@ -338,7 +338,7 @@ function bukaModal() {
     l.innerHTML += '<div class="border-b pb-2.5 space-y-1.5">' +
       '<div class="flex justify-between items-center"><div><b>'+i.nama+'</b><br><span class="text-xs text-gray-500">'+i.qty+' x '+rp(i.harga)+'</span></div>' +
       '<div class="flex items-center gap-2"><button onclick="ubah(\''+i.key+'\',-1);bukaModal()" class="w-6 h-6 bg-gray-100 rounded font-bold">-</button><b>'+rp(s)+'</b><button onclick="ubah(\''+i.key+'\',1);bukaModal()" class="w-6 h-6 bg-gray-100 rounded font-bold">+</button></div></div>' +
-      '<input type="text" value="'+safeCat+'" oninput="setCatatanItem(\''+i.key+'\', this.value)" placeholder="✏️ Catatan menu ini (mis: pedas, tanpa sayur)..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-700 focus:outline-none focus:bg-white">' +
+      '<input type="text" value="'+safeCat+'" oninput="setCatatanItem(\''+i.key+'\', this.value)" placeholder="✏️ Catatan menu..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-700 focus:outline-none focus:bg-white">' +
       '</div>';
   });
   document.getElementById('mod-tot').innerText = rp(t);
