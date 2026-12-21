@@ -393,9 +393,9 @@ async function kirimWA() {
     return { nama: i.nama, qty: i.qty, harga: i.harga, subtotal: s, catatan: (i.catatan || '').trim() };
   });
 
-  let kodeOrder = '';
+    let kodeOrder = '';
   try {
-    const { data: saved } = await db.from('pesanan').insert([{
+    const { data: saved, error: errSave } = await db.from('pesanan').insert([{
       nama_pemesan: n,
       nomor_kamar: mj,
       items: itemsSimpan,
@@ -404,8 +404,9 @@ async function kirimWA() {
       catatan: cat,
       status: 'Pending'
     }]).select('id').single();
+    if (errSave) alert('Info DB: ' + errSave.message);
     if (saved && saved.id) kodeOrder = ' #' + saved.id;
-  } catch (e) {}
+  } catch (e) { alert('Err: ' + e.message); }
 
   const waNum = (cfg.nomor_wa || '6285285588004').replace(/[^0-9]/g, '');
   let txt = '*PESANAN BARU' + kodeOrder + ' - ' + cfg.nama_resto.toUpperCase() + '*\nNama: *'+n+'*\nKamar: *'+mj+'*\nBayar: *'+byr+'*\n----------------\n';
