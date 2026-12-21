@@ -133,6 +133,14 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
         <option value="slate">Hitam / Elegan</option>
       </select>
     </div>
+    <div>
+      <label class="text-xs font-bold text-gray-600">Tata Letak Menu Pembeli</label>
+      <select id="s-layout" class="w-full border rounded-lg p-2 mt-1 bg-white">
+        <option value="grid">Grid 2 Kolom (Kartu Foto Besar)</option>
+        <option value="list">List 1 Kolom (Ringkas Ala GoFood)</option>
+      </select>
+    </div>
+
         <div>
       <label class="text-xs font-bold text-gray-600">Daftar Kategori Menu (pisahkan dengan koma) *</label>
       <input id="s-kat" placeholder="Contoh: Makanan, Minuman, Camilan, Sarapan" class="w-full border rounded-lg p-2 mt-1">
@@ -320,6 +328,7 @@ function bukaSet() {
   document.getElementById('s-warna').value = cfg.warna_tema || 'orange';
   document.getElementById('s-wa').value = cfg.nomor_wa || '';
   document.getElementById('s-warna').value = cfg.warna_tema || 'orange';
+  document.getElementById('s-layout').value = cfg.tampilan_menu || 'grid';
   document.getElementById('s-kat').value = cfg.kategori_list || 'Makanan, Minuman, Camilan';
   document.getElementById('s-qris-old').value = cfg.qris_url || '';
   document.getElementById('s-qris-prev').src = cfg.qris_url || 'https://placehold.co';
@@ -358,6 +367,7 @@ async function simpanSet() {
   const nomor_wa = document.getElementById('s-wa').value.trim().replace(/[^0-9]/g, '');
   const warna_tema = document.getElementById('s-warna').value;
   const kategori_list = document.getElementById('s-kat').value.trim() || 'Makanan, Minuman, Camilan';
+  const tampilan_menu = document.getElementById('s-layout').value;
   if (!nama_resto || !nomor_wa) return alert('Nama restoran dan nomor WhatsApp wajib diisi!');
 
   const btn = document.getElementById('btn-save-set'); btn.innerText = 'Menyimpan...'; btn.disabled = true;
@@ -379,7 +389,7 @@ async function simpanSet() {
     qris_url = db.storage.from('foto-menu').getPublicUrl(fnq).data.publicUrl;
   }
 
-  const { error } = await db.from('pengaturan').upsert({ id: 1, nama_resto, slogan, logo_url, nomor_wa, warna_tema, kategori_list, qris_url });
+  const { error } = await db.from('pengaturan').upsert({ id: 1, nama_resto, slogan, logo_url, nomor_wa, warna_tema, tampilan_menu, kategori_list, qris_url });
   btn.innerText = 'Simpan Pengaturan'; btn.disabled = false;
   if (error) alert('Gagal menyimpan pengaturan: ' + error.message);
   else { alert('Pengaturan berhasil disimpan!'); tutupSet(); muatSet(); }
