@@ -273,12 +273,14 @@ function tambahGrupVar(g = { nama: '', tipe: 'single', opsi: [{ nama: '', harga:
   (g.opsi && g.opsi.length ? g.opsi : [{ nama: '', harga: 0 }]).forEach(o => tambahOpsiVar(oList, o));
 }
 
-function tambahOpsiVar(container, o = { nama: '', harga: 0 }) {
+function tambahOpsiVar(container, o = { nama: '', harga: 0, aktif: true }) {
+  const isAktif = o.aktif !== false;
   const row = document.createElement('div');
   row.className = 'flex gap-1.5 items-center opsi-row';
   row.innerHTML = `
-    <input class="o-nama flex-1 border rounded p-1 text-xs bg-white" placeholder="Pilihan (mis: Dingin)" value="${o.nama || ''}">
-    <input type="number" class="o-harga w-20 border rounded p-1 text-xs bg-white" placeholder="+Harga" value="${o.harga || 0}">
+    <input type="checkbox" class="o-aktif w-4 h-4 accent-green-600 shrink-0" title="Centang jika tersedia" ${isAktif ? 'checked' : ''}>
+    <input class="o-nama flex-1 min-w-0 border rounded p-1 text-xs bg-white" placeholder="Pilihan (mis: Mangga)" value="${o.nama || ''}">
+    <input type="number" class="o-harga w-16 border rounded p-1 text-xs bg-white" placeholder="+Harga" value="${o.harga || 0}">
     <button type="button" onclick="this.closest('.opsi-row').remove()" class="text-gray-400 px-1">&times;</button>
   `;
   container.appendChild(row);
@@ -293,8 +295,10 @@ function ambilDataVar() {
     gEl.querySelectorAll('.opsi-row').forEach(oEl => {
       const oNama = oEl.querySelector('.o-nama').value.trim();
       const oHarga = parseInt(oEl.querySelector('.o-harga').value) || 0;
-      if (oNama) opsi.push({ nama: oNama, harga: oHarga });
+      const aktif = oEl.querySelector('.o-aktif').checked;
+      if (oNama) opsi.push({ nama: oNama, harga: oHarga, aktif });
     });
+
     if (nama && opsi.length) res.push({ nama, tipe, opsi });
   });
   return res;
