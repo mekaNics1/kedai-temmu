@@ -173,11 +173,32 @@ function renderTabs() {
   });
 }
 
+function bukaLayar() {
+  const sp = document.getElementById('splash');
+  if (sp) sp.classList.add('hidden');
+  document.getElementById('app-wrap').classList.remove('opacity-0');
+}
+
 async function init() {
+  const cacheCfg = localStorage.getItem('cfg_resto');
+  if (cacheCfg) {
+    try {
+      cfg = JSON.parse(cacheCfg);
+      terapkanTema();
+      renderTabs();
+      bukaLayar();
+    } catch (e) {}
+  }
+
   const { data: set } = await db.from('pengaturan').select('*').eq('id', 1).single();
-  if (set) cfg = set;
+  if (set) {
+    cfg = set;
+    localStorage.setItem('cfg_resto', JSON.stringify(set));
+  }
   terapkanTema();
   renderTabs();
+  bukaLayar();
+
   const { data } = await db.from('menu').select('*').order('id');
   document.getElementById('loading').style.display = 'none';
   menus = (data || []).map(m => {
