@@ -313,7 +313,7 @@ function ubah(key, d, menuObj, varianNama, hargaFinal) {
   if (!cart[key]) {
     const m = menuObj || menus.find(x => String(x.id) === String(key));
     const namaTampil = varianNama ? m.nama + ' (' + varianNama + ')' : m.nama;
-    cart[key] = { ...m, key, nama: namaTampil, harga: hargaFinal ?? m.harga, qty: 0 };
+    cart[key] = { ...m, key, nama: namaTampil, harga: hargaFinal ?? m.harga, qty: 0, catatan: '' };
   }
   cart[key].qty += d;
   if (cart[key].qty <= 0) delete cart[key];
@@ -326,12 +326,20 @@ function ubah(key, d, menuObj, varianNama, hargaFinal) {
   document.getElementById('tot-harga').innerText = rp(th);
 }
 
+function setCatatanItem(key, val) {
+  if (cart[key]) cart[key].catatan = val;
+}
+
 function bukaModal() {
   const l = document.getElementById('list-cart'); l.innerHTML = ''; let t = 0;
   Object.values(cart).forEach(i => {
     const s = i.harga * i.qty; t += s;
-    l.innerHTML += '<div class="flex justify-between items-center border-b pb-1.5"><div><b>'+i.nama+'</b><br><span class="text-xs text-gray-500">'+i.qty+' x '+rp(i.harga)+'</span></div>' +
-      '<div class="flex items-center gap-2"><button onclick="ubah(\''+i.key+'\',-1);bukaModal()" class="w-6 h-6 bg-gray-100 rounded font-bold">-</button><b>'+rp(s)+'</b><button onclick="ubah(\''+i.key+'\',1);bukaModal()" class="w-6 h-6 bg-gray-100 rounded font-bold">+</button></div></div>';
+    const safeCat = (i.catatan || '').replace(/"/g, '&quot;');
+    l.innerHTML += '<div class="border-b pb-2.5 space-y-1.5">' +
+      '<div class="flex justify-between items-center"><div><b>'+i.nama+'</b><br><span class="text-xs text-gray-500">'+i.qty+' x '+rp(i.harga)+'</span></div>' +
+      '<div class="flex items-center gap-2"><button onclick="ubah(\''+i.key+'\',-1);bukaModal()" class="w-6 h-6 bg-gray-100 rounded font-bold">-</button><b>'+rp(s)+'</b><button onclick="ubah(\''+i.key+'\',1);bukaModal()" class="w-6 h-6 bg-gray-100 rounded font-bold">+</button></div></div>' +
+      '<input type="text" value="'+safeCat+'" oninput="setCatatanItem(\''+i.key+'\', this.value)" placeholder="✏️ Catatan menu ini (mis: pedas, tanpa sayur)..." class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-1 text-xs text-gray-700 focus:outline-none focus:bg-white">' +
+      '</div>';
   });
   document.getElementById('mod-tot').innerText = rp(t);
   cekBayar();
@@ -373,7 +381,11 @@ function kirimWA() {
   if (!n || !mj) return alert('Isi Nama dan Nomor Kamar dulu!');
   const waNum = (cfg.nomor_wa || '6285285588004').replace(/[^0-9]/g, '');
   let txt = '*PESANAN BARU - ' + cfg.nama_resto.toUpperCase() + '*\nNama: *'+n+'*\nKamar: *'+mj+'*\nBayar: *'+byr+'*\n----------------\n', t = 0;
-  Object.values(cart).forEach((i, idx) => { const s = i.harga * i.qty; t += s; txt += (idx+1)+'. '+i.nama+' ('+i.qty+'x) = '+rp(s)+'\n'; });
+    Object.values(cart).forEach((i, idx) => {
+    const s = i.harga * i.qty; t += s;
+    const catItem = (i.catatan || '').trim();
+    txt += (idx+1)+'. '+i.nama+' ('+i.qty+'x) = '+rp(s) + (catItem ? '\n   _Catatan: '+catItem+'_' : '') + '\n';
+  });
   txt += '----------------\n*TOTAL: '+rp(t)+'*\n' + (cat ? 'Catatan: _'+cat+'_' : '');
   location.href = 'https://api' + '.whatsapp.com' + '/send?phone=' + waNum + '&text=' + encodeURIComponent(txt);
 }
