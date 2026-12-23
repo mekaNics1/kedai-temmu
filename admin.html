@@ -304,13 +304,34 @@ function ambilDataVar() {
   return res;
 }
 
+function kompresFoto(file, maxLebar = 800, batasKB = 300) {
+  return new Promise(resolve => {
+    if (!file || !file.type.startsWith('image/') || file.size <= batasKB * 1024) return resolve(file);
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      if (w > maxLebar) { h = Math.round(h * maxLebar / w); w = maxLebar; }
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      cv.getContext('2d').drawImage(img, 0, 0, w, h);
+      cv.toBlob(blob => {
+        resolve(blob ? new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }) : file);
+      }, 'image/jpeg', 0.85);
+    };
+    img.onerror = () => resolve(file);
+  });
+}
+
 async function simpan() {
   const id = document.getElementById('m-id').value, nama = document.getElementById('m-nama').value.trim(), harga = parseInt(document.getElementById('m-harga').value), kategori = document.getElementById('m-kat').value;
   if (!nama || !harga) return alert('Nama dan harga wajib diisi!');
   const btn = document.getElementById('btn-save'); btn.innerText = 'Menyimpan...'; btn.disabled = true;
   let foto_url = document.getElementById('m-foto-old').value;
-  const f = document.getElementById('m-file').files[0];
+    let f = document.getElementById('m-file').files[0];
   if (f) {
+    btn.innerText = 'Mengompres & Upload...';
+    f = await kompresFoto(f, 800, 300);
     const fn = Date.now() + '.' + f.name.split('.').pop();
     const { error: ue } = await db.storage.from('foto-menu').upload(fn, f);
     if (ue) { alert('Gagal upload foto: ' + ue.message); btn.innerText = 'Simpan Menu'; btn.disabled = false; return; }
