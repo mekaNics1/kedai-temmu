@@ -22,8 +22,8 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
         <span id="txt-status" class="text-[10px] font-bold uppercase tracking-wider text-white/90">Buka • Antar Kamar</span>
       </div>
             <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="tanyaPenjual()" class="bg-white/20 hover:bg-white/30 backdrop-blur text-white font-bold px-2.5 py-1 rounded-full text-xs flex items-center gap-1 active:scale-95 transition-transform">
-          <span>💬</span><span>Chat</span>
+                <button id="btn-tanya" type="button" onclick="tanyaPenjual()" class="bg-white/20 hover:bg-white/30 backdrop-blur text-white font-bold px-2.5 py-1 rounded-full text-xs flex items-center gap-1 active:scale-95 transition-transform">
+          <span>💬</span><span>Tanya Penjual</span>
         </button>
         <div id="badge-meja" class="bg-white/95 backdrop-blur text-orange-600 font-extrabold px-3 py-1 rounded-full text-xs shadow-sm flex items-center gap-1">
           <span>🚪</span><span id="txt-meja">Kamar -</span>
@@ -161,8 +161,10 @@ function terapkanTema() {
   document.getElementById('mod-tot').className = c.text;
   const tutup = cfg.buka === false;
   document.getElementById('banner-tutup').classList.toggle('hidden', !tutup);
-  document.getElementById('dot-status').className = 'w-2 h-2 rounded-full ' + (tutup ? 'bg-red-300' : 'bg-green-300 animate-pulse');
+    document.getElementById('dot-status').className = 'w-2 h-2 rounded-full ' + (tutup ? 'bg-red-300' : 'bg-green-300 animate-pulse');
   document.getElementById('txt-status').innerText = tutup ? 'Resto Sedang Tutup' : 'Buka • Antar Kamar';
+  const btnTanya = document.getElementById('btn-tanya');
+  if (btnTanya) btnTanya.classList.toggle('hidden', tutup);
 }
 
 function renderTabs() {
@@ -479,6 +481,7 @@ async function kirimWA() {
 }
 
 function tanyaPenjual() {
+  if (cfg.buka === false) return alert('Maaf, resto sedang tutup.');
   const waNum = (cfg.nomor_wa || '6285285588004').replace(/[^0-9]/g, '');
   const infoKamar = meja ? ' dari *Kamar ' + meja + '*' : '';
   const pesan = 'Halo *' + cfg.nama_resto + '*, saya' + infoKamar + ' ingin bertanya tentang menu yang tersedia.';
