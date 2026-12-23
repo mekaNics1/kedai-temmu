@@ -21,8 +21,13 @@ document.write('<scr'+'ipt src="https://cdn.'+'jsdelivr.net/npm/@supabase/supaba
         <span id="dot-status" class="w-2 h-2 rounded-full bg-green-300 animate-pulse"></span>
         <span id="txt-status" class="text-[10px] font-bold uppercase tracking-wider text-white/90">Buka • Antar Kamar</span>
       </div>
-      <div id="badge-meja" class="bg-white/95 backdrop-blur text-orange-600 font-extrabold px-3 py-1 rounded-full text-xs shadow-sm shrink-0 flex items-center gap-1">
-        <span>🚪</span><span id="txt-meja">Kamar -</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="tanyaPenjual()" class="bg-white/20 hover:bg-white/30 backdrop-blur text-white font-bold px-2.5 py-1 rounded-full text-xs flex items-center gap-1 active:scale-95 transition-transform">
+          <span>💬</span><span>Chat</span>
+        </button>
+        <div id="badge-meja" class="bg-white/95 backdrop-blur text-orange-600 font-extrabold px-3 py-1 rounded-full text-xs shadow-sm flex items-center gap-1">
+          <span>🚪</span><span id="txt-meja">Kamar -</span>
+        </div>
       </div>
     </div>
     <div class="flex items-center gap-3">
