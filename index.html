@@ -475,7 +475,14 @@ async function kirimWA() {
     btn.innerHTML = '<span>💬 Kirim Pesanan ke WhatsApp</span>';
   }, 3000);
 
-  location.href = 'https://api' + '.whatsapp.com' + '/send?phone=' + waNum + '&text=' + encodeURIComponent(txt);
+    location.href = 'https://api' + '.whatsapp.com' + '/send?phone=' + waNum + '&text=' + encodeURIComponent(txt);
+}
+
+function tanyaPenjual() {
+  const waNum = (cfg.nomor_wa || '6285285588004').replace(/[^0-9]/g, '');
+  const infoKamar = meja ? ' dari *Kamar ' + meja + '*' : '';
+  const pesan = 'Halo *' + cfg.nama_resto + '*, saya' + infoKamar + ' ingin bertanya tentang menu yang tersedia.';
+  location.href = 'https://api' + '.whatsapp.com' + '/send?phone=' + waNum + '&text=' + encodeURIComponent(pesan);
 }
 init();
 </script>
